@@ -40,7 +40,7 @@ jobs:
               'charity tv',
               'dr. pal tv',
               'mbc persia',
-              'ntv uae', '3.16 channel', 'al iman', 'al rayan old tv', 'al shallal', 'al wousta', 'dr pal tv', 'dubai sports', 'abu dhabi sports',
+              'ntv uae', '3.16 channel', 'al iman', 'al rayan old tv', 'al rayyan old', 'al shallal', 'al wousta', 'dr pal tv', 'dubai sports', 'abu dhabi sports',
           ]
           # Entries forced into the Sports group (case-insensitive name match).
           # Dubai Sports / Abu Dhabi Sports are excluded (see excluded_names)
@@ -123,6 +123,35 @@ jobs:
                   kept.append(line)
                   i += 1
 
+          # Deduplicate by normalized name + stream URL, preferring an entry
+          # with an http-referrer (e.g. explicit Roya TV) over a duplicate
+          # from the merged country playlists.
+          deduped = []
+          seen = {}
+          i = 0
+          while i < len(kept):
+              if kept[i].startswith('#EXTINF'):
+                  entry = [kept[i]]
+                  i += 1
+                  while i < len(kept) and kept[i].startswith('#') and not kept[i].startswith('#EXTINF'):
+                      entry.append(kept[i])
+                      i += 1
+                  if i < len(kept) and not kept[i].startswith('#EXTINF'):
+                      entry.append(kept[i])
+                      i += 1
+                  base_name = entry[0].rsplit(',', 1)[-1].lower().split('(')[0].split('[')[0]
+                  base_name = ' '.join(''.join(ch if ch.isalnum() else ' ' for ch in base_name).split())
+                  stream_url = entry[-1].strip() if not entry[-1].startswith('#') else ''
+                  key = (base_name, stream_url)
+                  if key not in seen:
+                      seen[key] = len(deduped)
+                      deduped.append(entry)
+                  elif any('http-referrer' in l for l in entry) and not any('http-referrer' in l for l in deduped[seen[key]]):
+                      deduped[seen[key]] = entry
+              else:
+                  deduped.append([kept[i]])
+                  i += 1
+          kept = [line for entry in deduped for line in entry]
           star_entry = ['#EXTINF:-1 tvg-id="StarMoviesMiddleEast.ae@SD" group-title="Movies",Star Movies Middle East (720p)' + chr(10), 'http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_star_movies_hd/index.m3u8' + chr(10)]; star_missing = not any('star movies middle east' in l.lower() or 'bein_star_movies' in l for l in kept); kept.extend(star_entry if star_missing else []); path.write_text(''.join(kept), encoding='utf-8')
           print(f'Removed {removed} excluded channels')
           PY
