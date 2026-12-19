@@ -50,16 +50,35 @@ jobs:
               'mbc+ power',
               'dubai sports',
               'abu dhabi sports',
+              'jordan sport',
+              'bein 4k',
+          ]
+          # Entries forced into a specific group (case-insensitive name match).
+          # 'bein 4k' matches the beIN 4K entry; 'jordan sport' also covers
+          # a possible 'Jordan Sports' spelling.
+          group_overrides = [
+              ('jordan drama', 'Drama'),
+              ('jordan archive', 'Culture'),
+              ('jordan tourism', 'Culture'),
+              ('jordan sport', 'Sports'),
+              ('bein 4k', 'Sports'),
           ]
           # Dubai Sports and Abu Dhabi Sports are not in the iptv-org AE list,
           # so add them explicitly with their public stream URLs. Each entry is
           # only added when no channel with that name is already present.
+          # Dubai 1-3: DMI/mangomolo URLs as listed by Free-TV/IPTV (the old
+          # chunklist_b1600000 renditions no longer play). Abu Dhabi 1-2:
+          # Orange CDN URLs as listed by Free-TV/IPTV. Abu Dhabi 3-4: no
+          # alternative public stream was found (current lists only carry
+          # Abu Dhabi Sports 1-2), so the previous mangomolo URLs are kept
+          # as the best-known entries; none of these could be verified as
+          # playing from the editing browser (geo/DNS restrictions).
           explicit_sports = [
-              ('DubaiSports1.ae', 'Dubai Sports 1', 'https://dmitnthvll.cdn.mgmlcdn.com/dubaisports/smil:dubaisports.smil/chunklist_b1600000.m3u8'),
-              ('DubaiSports2.ae', 'Dubai Sports 2', 'https://dmitwlvvll.cdn.mgmlcdn.com/dubaisportshd/smil:dubaisportshd.smil/chunklist_b1600000.m3u8'),
-              ('DubaiSports3.ae', 'Dubai Sports 3', 'https://dmitwlvvll.cdn.mgmlcdn.com/dubaisportshd5/smil:dubaisportshd5.smil/chunklist_b1600000.m3u8'),
-              ('AbuDhabiSports1.ae', 'Abu Dhabi Sports 1', 'https://admdn1.cdn.mangomolo.com/adsports1/smil:adsports1.stream.smil/playlist.m3u8'),
-              ('AbuDhabiSports2.ae', 'Abu Dhabi Sports 2', 'https://admdn5.cdn.mangomolo.com/adsports2/smil:adsports2.stream.smil/playlist.m3u8'),
+              ('DubaiSports1.ae', 'Dubai Sports 1', 'https://dmitnthfr.cdn.mgmlcdn.com/dubaisports/smil:dubaisports.stream.smil/chunklist.m3u8'),
+              ('DubaiSports2.ae', 'Dubai Sports 2', 'https://dmitwlvvll.cdn.mangomolo.com/dubaisportshd/smil:dubaisportshd.smil/index.m3u8'),
+              ('DubaiSports3.ae', 'Dubai Sports 3', 'https://dmitwlvvll.cdn.mangomolo.com/dubaisportshd5/smil:dubaisportshd5.smil/index.m3u8'),
+              ('AbuDhabiSports1.ae', 'Abu Dhabi Sports 1', 'https://vo-live.cdb.cdn.orange.com/Content/Channel/AbuDhabiSportsChannel1/HLS/index.m3u8'),
+              ('AbuDhabiSports2.ae', 'Abu Dhabi Sports 2', 'https://vo-live.cdb.cdn.orange.com/Content/Channel/AbuDhabiSportsChannel2/HLS/index.m3u8'),
               ('AbuDhabiSports3.ae', 'Abu Dhabi Sports 3', 'https://admdn3.cdn.mangomolo.com/adsports3/smil:adsports3.stream.smil/playlist.m3u8'),
               ('AbuDhabiSports4.ae', 'Abu Dhabi Sports 4', 'https://admdn4.cdn.mangomolo.com/adsports4/smil:adsports4.stream.smil/playlist.m3u8'),
           ]
@@ -105,12 +124,15 @@ jobs:
                   if blocked.search(line) or any(excluded in name_lower for excluded in excluded_names):
                       removed += 1
                       continue
-                  if any(sport in name_lower for sport in sports_names):
+                  forced_group = next((group for needle, group in group_overrides if needle in name_lower), None)
+                  if forced_group is None and any(sport in name_lower for sport in sports_names):
+                      forced_group = 'Sports'
+                  if forced_group:
                       if group_re.search(line):
-                          line = group_re.sub('group-title="Sports"', line, count=1)
+                          line = group_re.sub(f'group-title="{forced_group}"', line, count=1)
                       else:
                           head, sep, tail = line.rpartition(',')
-                          line = head + ' group-title="Sports",' + tail if sep else line
+                          line = head + f' group-title="{forced_group}",' + tail if sep else line
                       entry[0] = line
                   else:
                       entry[0] = group_re.sub(remap_group, line)
