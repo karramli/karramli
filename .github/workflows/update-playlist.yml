@@ -13,6 +13,7 @@ jobs:
       - name: Merge country playlists
         run: |
           { echo '#EXTM3U'; for c in jo sa ae qa lb; do curl -fsSL "https://iptv-org.github.io/iptv/countries/$c.m3u" | grep -v '^#EXTM3U'; done; } > arabtv.m3u
+          curl -fsSL "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ca_stingray.m3u" | grep -v '^#EXTM3U' >> arabtv.m3u
           cat >> arabtv.m3u <<'EOF'
           #EXTINF:-1 tvg-id="AlMamlakaTV.jo@SD" tvg-logo="https://i.imgur.com/UeTseMV.png" group-title="News",Al Mamlaka TV (المملكة الأردنية)
           #EXTVLCOPT:http-referrer=https://almamlakatv.com/
@@ -109,10 +110,10 @@ jobs:
                       i += 1
                   name = line.rsplit(',', 1)[-1].strip()
                   name_lower = name.lower()
-                  if blocked.search(line) or any(re.sub(r'[^a-z0-9]+', ' ', excluded.lower()).strip() in re.sub(r'[^a-z0-9]+', ' ', name_lower).strip() for excluded in excluded_names):
+                  if 'stingray' not in name_lower and (blocked.search(line) or any(re.sub(r'[^a-z0-9]+', ' ', excluded.lower()).strip() in re.sub(r'[^a-z0-9]+', ' ', name_lower).strip() for excluded in excluded_names)):
                       removed += 1
                       continue
-                  forced_group = 'Radio' if 'radio' in name_lower else next((group for needle, group in group_overrides if needle in name_lower), None)
+                  forced_group = 'Stingray' if 'stingray' in name_lower else 'Radio' if 'radio' in name_lower else next((group for needle, group in group_overrides if needle in name_lower), None)
                   if forced_group is None and any(sport in name_lower for sport in sports_names):
                       forced_group = 'القنوات الرياضية'
                   if forced_group:
