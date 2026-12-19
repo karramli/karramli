@@ -180,9 +180,22 @@ jobs:
           for needle, extinf, stream in gulf_sports_entries:
               if not any(needle in l.lower() for l in kept if l.startswith('#EXTINF')):
                   kept.extend([extinf, stream])
+          # Arabic cooking channels in طبخ (explicit if absent; Fatafeat is
+          # normally present via ae, CBC Sofra from iptv-org eg, PNC Food and
+          # Samira TV from public lists; streams unverified). Jordan Kitchen
+          # is already present as Cooking, mapped to طبخ by final_group_map.
+          cooking_entries = [
+              ('fatafeat', '#EXTINF:-1 tvg-id="Fatafeat.ae@SD" tvg-logo="https://i.imgur.com/2O2D6aE.png" group-title="طبخ",Fatafeat (1080p)' + chr(10), 'https://d1jrluc77lsv2k.cloudfront.net/Fatafeat/Fatafeat.m3u8' + chr(10)),
+              ('cbc sofra', '#EXTINF:-1 tvg-id="CBCSofra.eg@SD" tvg-logo="https://i.imgur.com/YAdk2wR.png" group-title="طبخ",CBC Sofra' + chr(10), 'http://edge01.cdn.omxx.net/live/ar/eg/cbc/cbc_sofra/index.m3u8' + chr(10)),
+              ('pnc food', '#EXTINF:-1 tvg-id="PNCFood.eg@SD" tvg-logo="https://i.imgur.com/6z1V4XK.png" group-title="طبخ",PNC Food' + chr(10), 'http://95.170.215.107/hls/m3u8/Pano-Food-Backup.m3u8' + chr(10)),
+              ('samira tv', '#EXTINF:-1 tvg-id="SamiraTV.dz@SD" tvg-logo="https://i.imgur.com/XZzINfq.png" group-title="طبخ",Samira TV' + chr(10), 'https://uvotv-aniview.global.ssl.fastly.net/hls/live/2120683/samiratv/playlist.m3u8' + chr(10)),
+          ]
+          for needle, extinf, stream in cooking_entries:
+              if not any(needle in l.lower() for l in kept if l.startswith('#EXTINF')):
+                  kept.extend([extinf, stream])
           # Final Arabic group renames, multi-category values part by part;
-          # Stingray/Radio/Music/General and others stay as is.
-          final_group_map = {'culture': 'الثقافية', 'movies': 'أفلام', 'news': 'أخبار', 'drama': 'دراما', 'kids': 'أطفال', 'religious': 'إيمانيات', 'cooking': 'طبخ', 'documentary': 'وثائقي', 'business': 'أعمال'}
+          # Stingray and others stay as is.
+          final_group_map = {'culture': 'الثقافية', 'movies': 'أفلام', 'news': 'أخبار', 'drama': 'دراما', 'kids': 'أطفال', 'religious': 'إيمانيات', 'cooking': 'طبخ', 'documentary': 'وثائقي', 'business': 'أعمال', 'music': 'موسيقى', 'general': 'عامة', 'radio': 'راديو'}
           def final_group(m):
               parts = [final_group_map.get(p.strip().lower(), p.strip()) for p in m.group(1).split(';')]
               return 'group-title="' + ';'.join(dict.fromkeys(parts)) + '"'
