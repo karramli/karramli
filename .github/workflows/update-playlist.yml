@@ -60,6 +60,11 @@ jobs:
           # a possible 'Jordan Sports' spelling.
           group_overrides = [
               ('jordan drama', 'Drama'),
+              ('sky news arabia', 'News'),
+              ('rotana clip', 'Music'),
+              ('rotana tarab jordan', 'Music'),
+              ('big time plus', 'Music'),
+              ('senses tv', 'Music'),
               ('jordan archive', 'Culture'),
               ('jordan tourism', 'Culture'),          ('star movies middle east', 'Movies'), ('star world middle east', 'Movies'),
               ('jordan sport', 'Sports'),
@@ -163,6 +168,27 @@ jobs:
           ]
           if not any('star world middle east' in l.lower() for l in kept if l.startswith('#EXTINF')):
               kept.extend(star_world_entry)
+          # Sort entries alphabetically by group-title, then channel name.
+          header = [l for l in kept if l.startswith('#EXTM3U')]
+          entries = []
+          i = 0
+          while i < len(kept):
+              if kept[i].startswith('#EXTINF'):
+                  entry = [kept[i]]
+                  i += 1
+                  while i < len(kept) and not kept[i].startswith('#EXTINF'):
+                      entry.append(kept[i])
+                      i += 1
+                      if not entry[-1].startswith('#'):
+                          break
+                  entries.append(entry)
+              else:
+                  i += 1
+          def sort_key(entry):
+              group = entry[0].split('group-title="', 1)[-1].split('"', 1)[0] if 'group-title="' in entry[0] else ''
+              return (group.casefold(), entry[0].rsplit(',', 1)[-1].strip().casefold())
+          entries.sort(key=sort_key)
+          kept = header + [line for entry in entries for line in entry]
           path.write_text(''.join(kept), encoding='utf-8')
           print(f'Removed {removed} excluded channels')
           PY
