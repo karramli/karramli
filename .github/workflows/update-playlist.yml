@@ -42,9 +42,9 @@ jobs:
               'charity tv',
               'dr. pal tv',
               'mbc persia',
-              'ntv uae', '3.16 channel', 'al iman', 'al rayan old tv', 'al rayyan old', 'al shallal', 'al wousta', 'dr pal tv', 'dubai sports', 'abu dhabi sports',
+              'ntv uae', 'al-manar', 'al mayadeen', 'libya al ahrar', 'nabaa tv', 'taha tv', '3.16 channel', 'al iman', 'al rayan old tv', 'al rayyan old', 'al shallal', 'al wousta', 'dr pal tv', 'dubai sports', 'abu dhabi sports',
           ]
-          # Entries forced into the Sports group (case-insensitive name match).
+          # Entries forced into the القنوات الرياضية group (case-insensitive name match).
           # Dubai Sports / Abu Dhabi Sports are excluded (see excluded_names)
           # and are not added explicitly; any such entries are removed.
           sports_names = [
@@ -67,8 +67,8 @@ jobs:
               ('senses tv', 'Music'),
               ('jordan archive', 'Culture'),
               ('jordan tourism', 'Culture'),          ('star movies middle east', 'Movies'), ('star world middle east', 'Movies'),
-              ('jordan sport', 'Sports'),
-              ('bein 4k', 'Sports'),
+              ('jordan sport', 'القنوات الرياضية'),
+              ('bein 4k', 'القنوات الرياضية'),
           ]
           drama_groups = {'comedy', 'series', 'classic', 'classics', 'family', 'entertainment'}  # entertainment merged into Culture below
           group_re = re.compile(r'group-title="([^"]*)"')
@@ -79,7 +79,7 @@ jobs:
               # Multi-category values such as "Documentary;Education" or
               # "Education;Documentary": remap each category, then de-duplicate
               for part in re.split(r'[;,]', match.group(1)):
-                  part = part.strip()
+                  part = 'القنوات الرياضية' if part.strip().lower() == 'sports' else part.strip()
                   if not part:
                       continue
                   if part.lower() in drama_groups:
@@ -114,7 +114,7 @@ jobs:
                       continue
                   forced_group = 'Radio' if 'radio' in name_lower else next((group for needle, group in group_overrides if needle in name_lower), None)
                   if forced_group is None and any(sport in name_lower for sport in sports_names):
-                      forced_group = 'Sports'
+                      forced_group = 'القنوات الرياضية'
                   if forced_group:
                       if group_re.search(line):
                           line = group_re.sub(f'group-title="{forced_group}"', line, count=1)
@@ -168,6 +168,17 @@ jobs:
           ]
           if not any('star world middle east' in l.lower() for l in kept if l.startswith('#EXTINF')):
               kept.extend(star_world_entry)
+          # Oman/Kuwait/Bahrain sports channels from iptv-org (om/kw/bh) are absent from the merged playlists, so add them explicitly.
+          gulf_sports_entries = [
+              ('oman sports tv', '#EXTINF:-1 tvg-id="OmanSportsTV.om@SD" tvg-logo="https://i.imgur.com/1omi7p8.png" group-title="القنوات الرياضية",Oman Sports TV (1080p) [Not 24/7]' + chr(10), 'https://partneta.cdn.mgmlcdn.com/omsport/smil:omsport.stream.smil/chunklist.m3u8' + chr(10)),
+              ('ktv sport', '#EXTINF:-1 tvg-id="KTVSport.kw@SD" tvg-logo="https://i.imgur.com/R1hGX1d.png" group-title="القنوات الرياضية",KTV Sport (1080p)' + chr(10), 'https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8' + chr(10)),
+              ('ktv sport plus', '#EXTINF:-1 tvg-id="KTVSportPlus.kw@SD" tvg-logo="https://i.imgur.com/l4oX0gf.png" group-title="القنوات الرياضية",KTV Sport Plus (1080p)' + chr(10), 'https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8' + chr(10)),
+              ('bahrain sports 1', '#EXTINF:-1 tvg-id="BahrainSports1.bh@SD" tvg-logo="https://i.imgur.com/fBpLsbC.png" group-title="القنوات الرياضية",Bahrain Sports 1 (720p) [Not 24/7]' + chr(10), 'https://5c7b683162943.streamlock.net/live/ngrp:sportsone_all/playlist.m3u8' + chr(10)),
+              ('bahrain sports 2', '#EXTINF:-1 tvg-id="BahrainSports2.bh@SD" tvg-logo="https://i.imgur.com/ZkuZmIo.png" group-title="القنوات الرياضية",Bahrain Sports 2 (720p) [Not 24/7]' + chr(10), 'https://5c7b683162943.streamlock.net/live/ngrp:bahrainsportstwo_all/playlist.m3u8' + chr(10)),
+          ]
+          for needle, extinf, stream in gulf_sports_entries:
+              if not any(needle in l.lower() for l in kept if l.startswith('#EXTINF')):
+                  kept.extend([extinf, stream])
           # Sort entries alphabetically by group-title, then channel name.
           header = [l for l in kept if l.startswith('#EXTM3U')]
           entries = []
