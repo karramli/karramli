@@ -38,7 +38,7 @@ jobs:
           # Additional exclusions: case-insensitive match on the channel name
           # (the text after the last comma of the #EXTINF line), whole entry removed
           excluded_names = [
-              'al maaref', 'welat tv', 'ronahi tv', 'rojava tv', 'alalam news channel syria',
+              'al maaref', 'welat tv', 'ronahi tv', 'rojava tv', 'alalam news channel syria', 'al iraqia kurdish', 'avar tv', 'alghadeer tv', 'al ghadeer tv', 'imam hussein', 'imam husayn', 'kurd', 'payam tv', 'waar tv',
               'al iman tv',
               'charity tv',
               'dr. pal tv',
