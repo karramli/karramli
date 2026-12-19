@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Merge country playlists
         run: |
-          { echo '#EXTM3U'; for c in jo sa ae qa lb; do curl -fsSL "https://iptv-org.github.io/iptv/countries/$c.m3u" | grep -v '^#EXTM3U'; done; } > arabtv.m3u
+          { echo '#EXTM3U'; for c in jo sa ae qa lb; do curl -fsSL "https://iptv-org.github.io/iptv/countries/$c.m3u" | grep -v '^#EXTM3U'; done; } > arabtv.m3u; curl -fsSL "https://iptv-org.github.io/iptv/countries/iq.m3u" | grep -v '^#EXTM3U' | sed -E 's/group-title="[^"]*"/group-title="العراق"/; t; s/(#EXTINF:[^,]*),/\1 group-title="العراق",/' >> arabtv.m3u; curl -fsSL "https://iptv-org.github.io/iptv/countries/sy.m3u" | grep -v '^#EXTM3U' | sed -E 's/group-title="[^"]*"/group-title="سوريا"/; t; s/(#EXTINF:[^,]*),/\1 group-title="سوريا",/' >> arabtv.m3u
           curl -fsSL "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ca_stingray.m3u" | grep -v '^#EXTM3U' >> arabtv.m3u
           cat >> arabtv.m3u <<'EOF'
           #EXTINF:-1 tvg-id="AlMamlakaTV.jo@SD" tvg-logo="https://i.imgur.com/UeTseMV.png" group-title="News",Al Mamlaka TV (المملكة الأردنية)
@@ -113,7 +113,7 @@ jobs:
                   if 'stingray' not in name_lower and (blocked.search(line) or any(re.sub(r'[^a-z0-9]+', ' ', excluded.lower()).strip() in re.sub(r'[^a-z0-9]+', ' ', name_lower).strip() for excluded in excluded_names)):
                       removed += 1
                       continue
-                  forced_group = 'Stingray' if 'stingray' in name_lower else 'Radio' if 'radio' in name_lower else next((group for needle, group in group_overrides if needle in name_lower), None)
+                  forced_group = 'Culture' if any(n in name_lower for n in ('thaqafiya', 'althakafia', 'al araby 2', 'sharjah tv', 'oman cultural', 'iraqi cultural', 'العراقية الثقافية')) else 'Documentary' if any(n in name_lower for n in ('al jazeera documentary', 'national geographic abu dhabi')) else (m.group(1) if (m := group_re.search(line)) and m.group(1) in {'سوريا', 'العراق'} else 'Stingray' if 'stingray' in name_lower else 'Radio' if 'radio' in name_lower else next((group for needle, group in group_overrides if needle in name_lower), None))
                   if forced_group is None and any(sport in name_lower for sport in sports_names):
                       forced_group = 'القنوات الرياضية'
                   if forced_group:
@@ -195,7 +195,7 @@ jobs:
                   kept.extend([extinf, stream])
           # Final Arabic group renames, multi-category values part by part;
           # Stingray and others stay as is.
-          final_group_map = {'culture': 'الثقافية', 'movies': 'أفلام', 'news': 'أخبار', 'drama': 'دراما', 'kids': 'أطفال', 'religious': 'إيمانيات', 'cooking': 'طبخ', 'documentary': 'وثائقي', 'business': 'أعمال', 'music': 'موسيقى', 'general': 'عامة', 'radio': 'راديو'}
+          cultural_documentary_entries = [('al jazeera documentary', '#EXTINF:-1 tvg-id="AlJazeeraDocumentary.qa@SD" group-title="وثائقي",Al Jazeera Documentary (1080p)' + chr(10), 'https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8' + chr(10)), ('saudi thaqafiya', '#EXTINF:-1 tvg-id="SaudiThaqafiya.sa@SD" group-title="الثقافية",Saudi Thaqafiya (1080p) [Geo-blocked]' + chr(10), 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-thaqafeyyah/28c0d2a20dbf1dc049ce15d3973f494b/index.m3u8' + chr(10)), ('al araby 2', '#EXTINF:-1 tvg-id="AlAraby2.qa@SD" group-title="الثقافية",Al Araby 2 (1080p)' + chr(10), 'https://live.kwikmotion.com/alaraby2live/alaraby2.smil/playlist.m3u8' + chr(10)), ('sharjah tv', '#EXTINF:-1 tvg-id="SharjahTV.ae@HD" group-title="الثقافية",Sharjah TV (1080p)' + chr(10), 'https://live.kwikmotion.com/smc1live/smc1tv.smil/playlist.m3u8' + chr(10)), ('oman althakafia', '#EXTINF:-1 tvg-id="OmanTVCultural.om@SD" group-title="الثقافية",Oman Althakafia (1080p)' + chr(10), 'https://partwota.cdn.mgmlcdn.com/omcultural/smil:omcultural.stream.smil/chunklist.m3u8' + chr(10))]; [kept.extend([extinf, stream]) for needle, extinf, stream in cultural_documentary_entries if not any(needle in l.lower() for l in kept if l.startswith('#EXTINF'))]; final_group_map = {'culture': 'الثقافية', 'movies': 'أفلام', 'news': 'أخبار', 'drama': 'دراما', 'kids': 'أطفال', 'religious': 'إيمانيات', 'cooking': 'طبخ', 'documentary': 'وثائقي', 'business': 'أعمال', 'music': 'موسيقى', 'general': 'عامة', 'radio': 'راديو'}
           def final_group(m):
               parts = [final_group_map.get(p.strip().lower(), p.strip()) for p in m.group(1).split(';')]
               return 'group-title="' + ';'.join(dict.fromkeys(parts)) + '"'
