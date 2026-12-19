@@ -63,7 +63,7 @@ jobs:
               ('jordan sport', 'Sports'),
               ('bein 4k', 'Sports'),
           ]
-          drama_groups = {'comedy', 'series', 'classics', 'family', 'entertainment'}  # entertainment merged into Culture below
+          drama_groups = {'comedy', 'series', 'classic', 'classics', 'family', 'entertainment'}  # entertainment merged into Culture below
           group_re = re.compile(r'group-title="([^"]*)"')
 
           def remap_group(match):
@@ -76,7 +76,7 @@ jobs:
                   if not part:
                       continue
                   if part.lower() in drama_groups:
-                      part = 'Culture' if part.lower() == 'entertainment' else 'Drama'
+                      part = 'Culture' if part.lower() in {'classic', 'classics', 'entertainment'} else 'Drama'
                   elif part.lower() == 'education':
                       part = 'Documentary'
                   key = part.lower()
