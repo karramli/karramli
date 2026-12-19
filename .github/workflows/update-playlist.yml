@@ -22,7 +22,7 @@ jobs:
           https://live.kwikmotion.com/royatvpublic/royatv.smil/playlist.m3u8
           EOF
           grep -c '^#EXTINF' arabtv.m3u
-      - name: Exclude BTL, Nour and Peace channels
+      - name: Exclude BTL, Nour and Peace channels and merge groups into Drama
         run: |
           python3 - <<'PY'
           import re
@@ -31,6 +31,24 @@ jobs:
           path = Path('arabtv.m3u')
           lines = path.read_text(encoding='utf-8').splitlines(keepends=True)
           blocked = re.compile(r'btl|nour|peace', re.IGNORECASE)
+          drama_groups = {'comedy', 'series', 'classics', 'family'}
+          group_re = re.compile(r'group-title="([^"]*)"')
+
+          def remap_group(match):
+              parts = []
+              seen = set()
+              for part in match.group(1).split(';'):
+                  part = part.strip()
+                  if not part:
+                      continue
+                  if part.lower() in drama_groups:
+                      part = 'Drama'
+                  key = part.lower()
+                  if key not in seen:
+                      seen.add(key)
+                      parts.append(part)
+              return 'group-title="' + ';'.join(parts) + '"'
+
           kept = []
           removed = 0
           i = 0
@@ -48,6 +66,7 @@ jobs:
                   if blocked.search(line):
                       removed += 1
                   else:
+                      entry[0] = group_re.sub(remap_group, entry[0])
                       kept.extend(entry)
               else:
                   kept.append(line)
@@ -56,6 +75,7 @@ jobs:
           print(f'Removed {removed} channel(s)')
           PY
           grep -c '^#EXTINF' arabtv.m3u
+          grep -c 'group-title="[^"]*Drama' arabtv.m3u || true
       - name: Commit if changed
         run: |
           git config user.name 'github-actions[bot]'
