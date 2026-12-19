@@ -12,12 +12,21 @@ jobs:
       - uses: actions/checkout@v4
       - name: Merge country playlists
         run: |
-          { echo '#EXTM3U'; for c in jo sa ae qa lb; do curl -fsSL "https://iptv-org.github.io/iptv/countries/$c.m3u" | grep -v '^#EXTM3U'; done; } > playlist.m3u
-          grep -c '^#EXTINF' playlist.m3u
+          { echo '#EXTM3U'; for c in jo sa ae qa lb; do curl -fsSL "https://iptv-org.github.io/iptv/countries/$c.m3u" | grep -v '^#EXTM3U'; done; } > arabtv.m3u
+          cat >> arabtv.m3u <<'EOF'
+          #EXTINF:-1 tvg-id="AlMamlakaTV.jo@SD" tvg-logo="https://i.imgur.com/UeTseMV.png" group-title="News",Al Mamlaka TV (قناة المملكة الأردنية)
+          #EXTVLCOPT:http-referrer=https://almamlakatv.com/
+          https://bcovlive-a.akamaihd.net/4109c7ba30fd4a44ad9afe917c67a8c8/eu-central-1/6415809151001/playlist_dvr.m3u8
+          #EXTINF:-1 tvg-id="RoyaTV.jo@SD" tvg-logo="https://i.imgur.com/LKkR2Uu.png" group-title="General",Roya TV (قناة رؤيا الأردنية)
+          #EXTVLCOPT:http-referrer=https://roya.tv/
+          https://live.kwikmotion.com/royatvpublic/royatv.smil/playlist.m3u8
+          EOF
+          grep -c '^#EXTINF' arabtv.m3u
       - name: Commit if changed
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add playlist.m3u
+          git add arabtv.m3u
+          if [ -f playlist.m3u ]; then git rm -q playlist.m3u; fi
           git diff --cached --quiet || git commit -m 'Update playlist (JO SA AE QA LB)'
           git push
