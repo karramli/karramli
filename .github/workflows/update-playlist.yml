@@ -59,7 +59,7 @@ jobs:
           group_overrides = [
               ('jordan drama', 'Drama'),
               ('jordan archive', 'Culture'),
-              ('jordan tourism', 'Culture'),
+              ('jordan tourism', 'Culture'),          ('star movies middle east', 'Movies'),
               ('jordan sport', 'Sports'),
               ('bein 4k', 'Sports'),
           ]
@@ -123,7 +123,7 @@ jobs:
                   kept.append(line)
                   i += 1
 
-          path.write_text(''.join(kept), encoding='utf-8')
+          star_entry = ['#EXTINF:-1 tvg-id="StarMoviesMiddleEast.ae@SD" group-title="Movies",Star Movies Middle East (720p)' + chr(10), 'http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_star_movies_hd/index.m3u8' + chr(10)]; star_missing = not any('star movies middle east' in l.lower() or 'bein_star_movies' in l for l in kept); kept.extend(star_entry if star_missing else []); path.write_text(''.join(kept), encoding='utf-8')
           print(f'Removed {removed} excluded channels')
           PY
           grep -c '^#EXTINF' arabtv.m3u
