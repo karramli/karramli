@@ -358,3 +358,5 @@ https://bcovlive-a.akamaihd.net/4109c7ba30fd4a44ad9afe917c67a8c8/eu-central-1/64
 #EXTINF:-1 tvg-id="RoyaTV.jo@SD" tvg-logo="https://i.imgur.com/LKkR2Uu.png" group-title="General",Roya TV (قناة رؤيا الأردنية)
 #EXTVLCOPT:http-referrer=https://roya.tv/
 https://live.kwikmotion.com/royatvpublic/royatv.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="StarMoviesMiddleEast.ae@SD" group-title="Movies",Star Movies Middle East (720p)
+http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_star_movies_hd/index.m3u8
