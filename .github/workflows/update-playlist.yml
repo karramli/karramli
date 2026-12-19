@@ -20,6 +20,8 @@ jobs:
           #EXTINF:-1 tvg-id="RoyaTV.jo@SD" tvg-logo="https://i.imgur.com/LKkR2Uu.png" group-title="General",Roya TV (قناة رؤيا الأردنية)
           #EXTVLCOPT:http-referrer=https://roya.tv/
           https://live.kwikmotion.com/royatvpublic/royatv.smil/playlist.m3u8
+          #EXTINF:-1 tvg-id="SkyNewsArabia.ae" tvg-logo="https://i.imgur.com/N4kEIBz.png" group-title="News",Sky News Arabia (1080p)
+          https://live-stream.skynewsarabia.com/c-horizontal-channel/horizontal-stream/index.m3u8
           EOF
           grep -c '^#EXTINF' arabtv.m3u
       - name: Filter channels and remap groups
