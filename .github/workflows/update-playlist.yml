@@ -14,7 +14,7 @@ jobs:
         run: |
           { echo '#EXTM3U'; for c in jo sa ae qa lb; do curl -fsSL "https://iptv-org.github.io/iptv/countries/$c.m3u" | grep -v '^#EXTM3U'; done; } > arabtv.m3u
           cat >> arabtv.m3u <<'EOF'
-          #EXTINF:-1 tvg-id="AlMamlakaTV.jo@SD" tvg-logo="https://i.imgur.com/UeTseMV.png" group-title="News",Al Mamlaka TV (قناة المملكة الأردنية)
+          #EXTINF:-1 tvg-id="AlMamlakaTV.jo@SD" tvg-logo="https://i.imgur.com/UeTseMV.png" group-title="News",Al Mamlaka TV (المملكة الأردنية)
           #EXTVLCOPT:http-referrer=https://almamlakatv.com/
           https://bcovlive-a.akamaihd.net/4109c7ba30fd4a44ad9afe917c67a8c8/eu-central-1/6415809151001/playlist_dvr.m3u8
           #EXTINF:-1 tvg-id="RoyaTV.jo@SD" tvg-logo="https://i.imgur.com/LKkR2Uu.png" group-title="General",Roya TV (قناة رؤيا الأردنية)
@@ -22,7 +22,7 @@ jobs:
           https://live.kwikmotion.com/royatvpublic/royatv.smil/playlist.m3u8
           EOF
           grep -c '^#EXTINF' arabtv.m3u
-      - name: Exclude BTL, Nour and Peace channels and merge groups into Drama
+      - name: Filter channels and remap groups
         run: |
           python3 - <<'PY'
           import re
@@ -30,19 +30,55 @@ jobs:
 
           path = Path('arabtv.m3u')
           lines = path.read_text(encoding='utf-8').splitlines(keepends=True)
+          # Existing exclusions (whole entry, as before)
           blocked = re.compile(r'btl|nour|peace', re.IGNORECASE)
+          # Additional exclusions: case-insensitive match on the channel name
+          # (the text after the last comma of the #EXTINF line), whole entry removed
+          excluded_names = [
+              'al maaref',
+              'al iman tv',
+              'charity tv',
+              'dr. pal tv',
+              'mbc persia',
+              'ntv uae',
+          ]
+          # Entries forced into the Sports group (case-insensitive name match).
+          # Dubai Sports / Abu Dhabi Sports are included so that, if they ever
+          # appear in the iptv-org lists, they land in Sports automatically.
+          sports_names = [
+              'bein sports 9',
+              'mbc+ power',
+              'dubai sports',
+              'abu dhabi sports',
+          ]
+          # Dubai Sports and Abu Dhabi Sports are not in the iptv-org AE list,
+          # so add them explicitly with their public stream URLs. Each entry is
+          # only added when no channel with that name is already present.
+          explicit_sports = [
+              ('DubaiSports1.ae', 'Dubai Sports 1', 'https://dmitnthvll.cdn.mgmlcdn.com/dubaisports/smil:dubaisports.smil/chunklist_b1600000.m3u8'),
+              ('DubaiSports2.ae', 'Dubai Sports 2', 'https://dmitwlvvll.cdn.mgmlcdn.com/dubaisportshd/smil:dubaisportshd.smil/chunklist_b1600000.m3u8'),
+              ('DubaiSports3.ae', 'Dubai Sports 3', 'https://dmitwlvvll.cdn.mgmlcdn.com/dubaisportshd5/smil:dubaisportshd5.smil/chunklist_b1600000.m3u8'),
+              ('AbuDhabiSports1.ae', 'Abu Dhabi Sports 1', 'https://admdn1.cdn.mangomolo.com/adsports1/smil:adsports1.stream.smil/playlist.m3u8'),
+              ('AbuDhabiSports2.ae', 'Abu Dhabi Sports 2', 'https://admdn5.cdn.mangomolo.com/adsports2/smil:adsports2.stream.smil/playlist.m3u8'),
+              ('AbuDhabiSports3.ae', 'Abu Dhabi Sports 3', 'https://admdn3.cdn.mangomolo.com/adsports3/smil:adsports3.stream.smil/playlist.m3u8'),
+              ('AbuDhabiSports4.ae', 'Abu Dhabi Sports 4', 'https://admdn4.cdn.mangomolo.com/adsports4/smil:adsports4.stream.smil/playlist.m3u8'),
+          ]
           drama_groups = {'comedy', 'series', 'classics', 'family'}
           group_re = re.compile(r'group-title="([^"]*)"')
 
           def remap_group(match):
               parts = []
               seen = set()
-              for part in match.group(1).split(';'):
+              # Multi-category values such as "Documentary;Education" or
+              # "Education;Documentary": remap each category, then de-duplicate
+              for part in re.split(r'[;,]', match.group(1)):
                   part = part.strip()
                   if not part:
                       continue
                   if part.lower() in drama_groups:
                       part = 'Drama'
+                  elif part.lower() == 'education':
+                      part = 'Documentary'
                   key = part.lower()
                   if key not in seen:
                       seen.add(key)
@@ -51,6 +87,7 @@ jobs:
 
           kept = []
           removed = 0
+          present_names = []
           i = 0
           while i < len(lines):
               line = lines[i]
@@ -63,24 +100,44 @@ jobs:
                   if i < len(lines) and not lines[i].startswith('#EXTINF'):
                       entry.append(lines[i])
                       i += 1
-                  if blocked.search(line):
+                  name = line.rsplit(',', 1)[-1].strip()
+                  name_lower = name.lower()
+                  if blocked.search(line) or any(excluded in name_lower for excluded in excluded_names):
                       removed += 1
+                      continue
+                  if any(sport in name_lower for sport in sports_names):
+                      if group_re.search(line):
+                          line = group_re.sub('group-title="Sports"', line, count=1)
+                      else:
+                          head, sep, tail = line.rpartition(',')
+                          line = head + ' group-title="Sports",' + tail if sep else line
+                      entry[0] = line
                   else:
-                      entry[0] = group_re.sub(remap_group, entry[0])
-                      kept.extend(entry)
+                      entry[0] = group_re.sub(remap_group, line)
+                  present_names.append(name_lower)
+                  kept.extend(entry)
               else:
                   kept.append(line)
                   i += 1
+
+          added = 0
+          for tvg_id, name, url in explicit_sports:
+              if any(name.lower() in present for present in present_names):
+                  continue
+              if kept and not kept[-1].endswith('\n'):
+                  kept[-1] += '\n'
+              kept.append(f'#EXTINF:-1 tvg-id="{tvg_id}" tvg-logo="" group-title="Sports",{name}\n')
+              kept.append(url + '\n')
+              present_names.append(name.lower())
+              added += 1
+
           path.write_text(''.join(kept), encoding='utf-8')
-          print(f'Removed {removed} channel(s)')
+          print(f'Removed {removed} excluded channels, added {added} explicit sports channels')
           PY
           grep -c '^#EXTINF' arabtv.m3u
-          grep -c 'group-title="[^"]*Drama' arabtv.m3u || true
       - name: Commit if changed
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add arabtv.m3u
-          if [ -f playlist.m3u ]; then git rm -q playlist.m3u; fi
-          git diff --cached --quiet || git commit -m 'Update playlist (JO SA AE QA LB)'
-          git push
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update arabtv.m3u" && git push; fi
