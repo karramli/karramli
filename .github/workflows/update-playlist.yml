@@ -110,7 +110,7 @@ jobs:
                   if 'stingray' not in name_lower and (blocked.search(line) or any(re.sub(r'[^a-z0-9]+', '', excluded.lower()) in re.sub(r'[^a-z0-9]+', '', name_lower) for excluded in excluded_names)):
                       removed += 1
                       continue
-                  forced_group = 'Culture' if any(n in name_lower for n in ('thaqafiya', 'althakafia', 'al araby 2', 'sharjah tv', 'oman cultural', 'iraqi cultural', 'العراقية الثقافية')) else 'Documentary' if any(n in name_lower for n in ('al jazeera documentary', 'national geographic abu dhabi')) else (m.group(1) if (m := group_re.search(line)) and m.group(1) in {'سوريا'} else 'موسيقى أمريكية' if 'stingray' in name_lower else 'Radio' if 'radio' in name_lower else next((group for needle, group in group_overrides if needle in name_lower), None))
+                  forced_group = 'Culture' if any(n in name_lower for n in ('thaqafiya', 'althakafia', 'al araby 2', 'sharjah tv', 'oman cultural', 'iraqi cultural', 'العراقية الثقافية')) else 'Documentary' if any(n in name_lower for n in ('al jazeera documentary', 'national geographic abu dhabi')) else (m.group(1) if (m := group_re.search(line)) and m.group(1) in {'سوريا'} else 'موسيقى أمريكية' if 'stingray' in name_lower else 'إيمانيات' if any(n in name_lower for n in ('sharjah radio quran', 'holy quran radio', 'nidae alislam radio')) else 'Radio' if 'radio' in name_lower else next((group for needle, group in group_overrides if needle in name_lower), None))
                   if forced_group is None and any(sport in name_lower for sport in sports_names):
                       forced_group = 'رياضي'
                   if forced_group:
