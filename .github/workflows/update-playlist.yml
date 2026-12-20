@@ -197,6 +197,48 @@ jobs:
               parts = [final_group_map.get(p.strip().lower(), p.strip()) for p in m.group(1).split(';')]
               return 'group-title="' + ';'.join(dict.fromkeys(parts)) + '"'
           kept = [(re.sub(r'group-title="([^"]*)"', final_group, l) if 'group-title="' in l else re.sub(r'^(#EXTINF:[^ ,]+)', r'\1 group-title="عامة"', l, count=1)) if l.startswith('#EXTINF') else l for l in kept]
+          # Arabic news/cultural/sports channels from iptv-org lists (explicit tvg-ids, Arabic names/groups/logos; Dubai/Abu Dhabi Sports not added)
+          import urllib.request
+          q = chr(34)
+          present = {'asharq news': ('الشرق', 'أخبار', None), 'al iraqia news': ('العراقية الإخبارية', 'أخبار', None), 'al sharqiya news': ('الشرقية نيوز', 'أخبار', None), 'al jadeed': ('الجديد', 'أخبار', None), 'mtv lebanon': ('MTV لبنان', 'أخبار', None), 'lbc': ('LBC', 'أخبار', None), 'otv lebanon': ('OTV', 'أخبار', None), 'saudi thaqafiya tv': ('الثقافية السعودية', 'ثقافي', None), 'al araby 2': ('العربي 2', 'ثقافي', None), 'sharjah tv': ('الشارقة', 'ثقافي', None), 'oman althakafia': ('عُمان الثقافية', 'ثقافي', 'https://i.imgur.com/b38wNPK.png'), 'sharjah sports': ('الشارقة الرياضية', 'رياضي', None), 'jordan sport': ('الأردن الرياضية', 'رياضي', None), 'al iraqia sport': ('العراقية الرياضية', 'رياضي', None)}
+          def bn(l):
+              n = l.rpartition(',')[2].strip()
+              n = re.sub(r'\s*\(\d+p\)(\s*\[[^]]+\])?$', '', n)
+              n = re.sub(r'\s*\[[^]]+\]$', '', n)
+              return n.strip().lower()
+          def se(l, a, g, logo):
+              h = l.rpartition(',')[0]
+              h = re.sub('group-title=' + q + '[^' + q + ']*' + q, 'group-title=' + q + g + q, h) if 'group-title=' in h else h + ' group-title=' + q + g + q
+              if logo and ('tvg-logo=' + q + q) in h: h = h.replace('tvg-logo=' + q + q, 'tvg-logo=' + q + logo + q)
+              if logo and 'tvg-logo=' not in h: h = h.replace('#EXTINF:-1', '#EXTINF:-1 tvg-logo=' + q + logo + q, 1)
+              return h + ',' + a + chr(10)
+          kept[:] = [se(l, *present[bn(l)]) if l.startswith('#EXTINF') and bn(l) in present else l for l in kept]
+          wanted = [('AlJazeera.qa@Arabic', 'الجزيرة', 'أخبار', 'https://i.imgur.com/7bRVpnu.png'), ('AlArabiya.sa', 'العربية', 'أخبار', None), ('AlArabyTV.qa', 'التلفزيون العربي', 'أخبار', None), ('TRTArabi.tr', 'TRT عربي', 'أخبار', None), ('France24Arabic.fr', 'فرانس 24 عربي', 'أخبار', None), ('BBCArabic.uk', 'BBC عربي', 'أخبار', None), ('RTArabic.ru', 'RT عربي', 'أخبار', None), ('DWArabic.de', 'DW عربية', 'أخبار', None), ('AlGhadTV.eg', 'الغد', 'أخبار', None), ('AlQaheraNews.eg', 'القاهرة الإخبارية', 'أخبار', None), ('EchoroukNews.dz', 'الشروق نيوز', 'أخبار', None), ('KTVArabe.kw', 'الكويت الثقافية', 'ثقافي', None), ('Arryadia.ma', 'المغربية الرياضية', 'رياضي', None)]
+          srcs = ['https://iptv-org.github.io/iptv/categories/news.m3u', 'https://iptv-org.github.io/iptv/categories/sports.m3u'] + ['https://iptv-org.github.io/iptv/countries/' + c + '.m3u' for c in ['eg', 'ma', 'dz', 'kw', 'qa', 'ae', 'sa', 'tr', 'fr', 'gb', 'ru', 'de', 'lb', 'iq', 'jo']] + ['https://raw.githubusercontent.com/iptv-org/iptv/master/streams/qa.m3u']
+          found = {}
+          for u in srcs:
+              try: txt = urllib.request.urlopen(u, timeout=20).read().decode('utf-8', 'ignore').splitlines()
+              except Exception as e: print('fetch failed', u, e); continue
+              i = 0
+              while i < len(txt):
+                  if txt[i].startswith('#EXTINF'):
+                      m = re.search('tvg-id=' + q + '([^' + q + ']*)' + q, txt[i]); opts = []; j = i + 1
+                      while j < len(txt) and txt[j].startswith('#'): opts.append(txt[j]); j += 1
+                      if m and j < len(txt) and txt[j].strip(): found.setdefault(m.group(1), (txt[i], opts, txt[j].strip())); found.setdefault(m.group(1).split('@')[0], (txt[i], opts, txt[j].strip()))
+                      i = j
+                  else: i += 1
+          existing_ids = set(); existing_names = set()
+          for l in kept:
+              if l.startswith('#EXTINF'):
+                  m = re.search('tvg-id=' + q + '([^' + q + ']*)' + q, l)
+                  if m: existing_ids.add(m.group(1)); existing_ids.add(m.group(1).split('@')[0])
+                  existing_names.add(l.rpartition(',')[2].strip())
+          for tid, a, g, logo in wanted:
+              if tid in existing_ids or a in existing_names: print('already present', a); continue
+              e = found.get(tid) or (found.get(tid.split('@')[0]) if '@' not in tid else None)
+              if not e: print('no public stream in iptv-org lists', a, tid); continue
+              ext, opts, url = e; m = re.search('tvg-logo=' + q + '([^' + q + ']*)' + q, ext); lg = (m.group(1) if m and m.group(1) else logo)
+              kept.append('#EXTINF:-1 tvg-id=' + q + tid + q + (' tvg-logo=' + q + lg + q if lg else '') + ' group-title=' + q + g + q + ',' + a + chr(10)); kept.extend([o + chr(10) for o in opts]); kept.append(url + chr(10)); print('added', a, tid)
           channel_renames = {'Al Alam Al Yawm': 'العالم اليوم', 'Al Arabiya English': 'العربية بالانجليزية', 'Al Ekhbariya': 'الإخبارية', 'Al Hadath': 'الحدث', 'Al Mamlaka TV': 'المملكة', 'Al Mashhad': 'المشهد', 'Al Yaum TV': 'اليوم', 'Alhaqeqa Aldawlia': 'الحقيقة الدولية', 'Alikhbaria Syria': 'الإخبارية السورية', 'Altaghier TV': 'التغيير', 'ALWifak News TV': 'أخبار الوفاق', 'CNN News 18': 'أخبار CNN 18', 'Palestine Al Yawm': 'فلسطين اليوم', 'Red TV Lebanon': 'الأحمر اللبناني', 'Sky News Arabia': 'سكاي نيوز العربيك', 'UNews': 'يو نيوز', 'Voice of Lebanon': 'صوت لبنان'}; kept = [(l.rpartition(',')[0] + ',' + channel_renames[m.group(1)] + (f' {m.group(2)}' if m.group(2) else '') + (chr(10) if l.endswith(chr(10)) else '')) if l.startswith('#EXTINF') and (m := re.match(r'^(.*?)(?:[ ]+([(][0-9]+p[)](?:[ ]+[[][^]]+[]])?|[[][^]]+[]]))?$', l.rpartition(',')[2].strip())) and m.group(1) in channel_renames else l for l in kept]  # Arabic channel display-name renames (exact name, keep quality suffix), after exclusions/grouping; sort entries alphabetically by group-title, then channel name.
           kept = [(l.rpartition(',')[0] + ',' + re.sub(r'\s{2,}', ' ', re.sub(r'\s*(?:\(\d+p\)|\[(?:Not 24/7|Geo-blocked)\])', '', l.rpartition(',')[2].strip(), flags=re.IGNORECASE)).strip() + (chr(10) if l.endswith(chr(10)) else '')) if l.startswith('#EXTINF') and ',' in l else l for l in kept]; header = [l for l in kept if l.startswith('#EXTM3U')]  # Strip quality/resolution suffixes and [Not 24/7]/[Geo-blocked] tags from display names, after renames
           entries = []
