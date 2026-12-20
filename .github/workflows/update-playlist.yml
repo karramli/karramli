@@ -200,7 +200,7 @@ jobs:
               parts = [final_group_map.get(p.strip().lower(), p.strip()) for p in m.group(1).split(';')]
               return 'group-title="' + ';'.join(dict.fromkeys(parts)) + '"'
           kept = [(re.sub(r'group-title="([^"]*)"', final_group, l) if 'group-title="' in l else re.sub(r'^(#EXTINF:[^ ,]+)', r'\1 group-title="عامة"', l, count=1)) if l.startswith('#EXTINF') else l for l in kept]
-          # Sort entries alphabetically by group-title, then channel name.
+          channel_renames = {'Al Alam Al Yawm': 'العالم اليوم', 'Al Arabiya English': 'العربية بالانجليزية', 'Al Ekhbariya': 'الإخبارية', 'Al Hadath': 'الحدث', 'Al Mamlaka TV': 'المملكة', 'Al Mashhad': 'المشهد', 'Al Yaum TV': 'اليوم', 'Alhaqeqa Aldawlia': 'الحقيقة الدولية', 'Alikhbaria Syria': 'الإخبارية السورية', 'Altaghier TV': 'التغيير', 'ALWifak News TV': 'أخبار الوفاق', 'CNN News 18': 'أخبار CNN 18', 'Palestine Al Yawm': 'فلسطين اليوم', 'Red TV Lebanon': 'الأحمر اللبناني', 'Sky News Arabia': 'سكاي نيوز العربيك', 'UNews': 'يو نيوز', 'Voice of Lebanon': 'صوت لبنان'}; kept = [(l.rpartition(',')[0] + ',' + channel_renames[m.group(1)] + (f' {m.group(2)}' if m.group(2) else '') + (chr(10) if l.endswith(chr(10)) else '')) if l.startswith('#EXTINF') and (m := re.match(r'^(.*?)(?:[ ]+([(][0-9]+p[)](?:[ ]+[[][^]]+[]])?|[[][^]]+[]]))?$', l.rpartition(',')[2].strip())) and m.group(1) in channel_renames else l for l in kept]  # Arabic channel display-name renames (exact name, keep quality suffix), after exclusions/grouping; sort entries alphabetically by group-title, then channel name.
           header = [l for l in kept if l.startswith('#EXTM3U')]
           entries = []
           i = 0
