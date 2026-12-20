@@ -69,7 +69,7 @@ jobs:
               ('jordan archive', 'Culture'),
               ('jordan tourism', 'Culture'),          ('star movies middle east', 'Movies'), ('star world middle east', 'Movies'),
               ('jordan sport', 'رياضي'),
-              ('bein 4k', 'رياضي'), ('prime (syria)', 'رياضي'), ('alikhbaria syria', 'أخبار'), ('al-souriya tv', 'عامة'), ('halab today tv', 'عامة'), ('syria tv', 'عامة'), ('syrian news channel', 'عامة'),
+              ('bein 4k', 'رياضي'), ('prime (syria)', 'رياضي'), ('alikhbaria syria', 'أخبار'), ('asharq news', 'أخبار'), ('qbc', 'أخبار'), ('al safwa', 'أخبار'), ('al-souriya tv', 'عامة'), ('halab today tv', 'عامة'), ('syria tv', 'عامة'), ('syrian news channel', 'عامة'),
           ]
           drama_groups = {'comedy', 'series', 'classic', 'classics', 'family', 'entertainment'}  # entertainment merged into Culture below
           group_re = re.compile(r'group-title="([^"]*)"')
