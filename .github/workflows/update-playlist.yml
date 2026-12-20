@@ -15,9 +15,6 @@ jobs:
           { echo '#EXTM3U'; for c in jo sa ae qa lb; do curl -fsSL "https://iptv-org.github.io/iptv/countries/$c.m3u" | grep -v '^#EXTM3U'; done; } > arabtv.m3u; curl -fsSL "https://iptv-org.github.io/iptv/countries/iq.m3u" | grep -v '^#EXTM3U' | sed -E 's/group-title="[^"]*"/group-title="العراق"/; t; s/(#EXTINF:[^,]*),/\1 group-title="العراق",/' >> arabtv.m3u; curl -fsSL "https://iptv-org.github.io/iptv/countries/sy.m3u" | grep -v '^#EXTM3U' | sed -E 's/group-title="[^"]*"/group-title="عامة"/; t; s/(#EXTINF:[^,]*),/\1 group-title="عامة",/' >> arabtv.m3u
           curl -fsSL "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ca_stingray.m3u" | grep -v '^#EXTM3U' >> arabtv.m3u
           cat >> arabtv.m3u <<'EOF'
-          #EXTINF:-1 tvg-id="AlMamlakaTV.jo@SD" tvg-logo="https://i.imgur.com/UeTseMV.png" group-title="News",Al Mamlaka TV (المملكة الأردنية)
-          #EXTVLCOPT:http-referrer=https://almamlakatv.com/
-          https://bcovlive-a.akamaihd.net/4109c7ba30fd4a44ad9afe917c67a8c8/eu-central-1/6415809151001/playlist_dvr.m3u8
           #EXTINF:-1 tvg-id="RoyaTV.jo@SD" tvg-logo="https://i.imgur.com/LKkR2Uu.png" group-title="General",Roya TV (قناة رؤيا الأردنية)
           #EXTVLCOPT:http-referrer=https://roya.tv/
           https://live.kwikmotion.com/royatvpublic/royatv.smil/playlist.m3u8
@@ -201,7 +198,7 @@ jobs:
               return 'group-title="' + ';'.join(dict.fromkeys(parts)) + '"'
           kept = [(re.sub(r'group-title="([^"]*)"', final_group, l) if 'group-title="' in l else re.sub(r'^(#EXTINF:[^ ,]+)', r'\1 group-title="عامة"', l, count=1)) if l.startswith('#EXTINF') else l for l in kept]
           channel_renames = {'Al Alam Al Yawm': 'العالم اليوم', 'Al Arabiya English': 'العربية بالانجليزية', 'Al Ekhbariya': 'الإخبارية', 'Al Hadath': 'الحدث', 'Al Mamlaka TV': 'المملكة', 'Al Mashhad': 'المشهد', 'Al Yaum TV': 'اليوم', 'Alhaqeqa Aldawlia': 'الحقيقة الدولية', 'Alikhbaria Syria': 'الإخبارية السورية', 'Altaghier TV': 'التغيير', 'ALWifak News TV': 'أخبار الوفاق', 'CNN News 18': 'أخبار CNN 18', 'Palestine Al Yawm': 'فلسطين اليوم', 'Red TV Lebanon': 'الأحمر اللبناني', 'Sky News Arabia': 'سكاي نيوز العربيك', 'UNews': 'يو نيوز', 'Voice of Lebanon': 'صوت لبنان'}; kept = [(l.rpartition(',')[0] + ',' + channel_renames[m.group(1)] + (f' {m.group(2)}' if m.group(2) else '') + (chr(10) if l.endswith(chr(10)) else '')) if l.startswith('#EXTINF') and (m := re.match(r'^(.*?)(?:[ ]+([(][0-9]+p[)](?:[ ]+[[][^]]+[]])?|[[][^]]+[]]))?$', l.rpartition(',')[2].strip())) and m.group(1) in channel_renames else l for l in kept]  # Arabic channel display-name renames (exact name, keep quality suffix), after exclusions/grouping; sort entries alphabetically by group-title, then channel name.
-          header = [l for l in kept if l.startswith('#EXTM3U')]
+          kept = [(l.rpartition(',')[0] + ',' + re.sub(r'\s{2,}', ' ', re.sub(r'\s*(?:\(\d+p\)|\[(?:Not 24/7|Geo-blocked)\])', '', l.rpartition(',')[2].strip(), flags=re.IGNORECASE)).strip() + (chr(10) if l.endswith(chr(10)) else '')) if l.startswith('#EXTINF') and ',' in l else l for l in kept]; header = [l for l in kept if l.startswith('#EXTM3U')]  # Strip quality/resolution suffixes and [Not 24/7]/[Geo-blocked] tags from display names, after renames
           entries = []
           i = 0
           while i < len(kept):
