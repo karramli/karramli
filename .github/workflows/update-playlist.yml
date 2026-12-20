@@ -43,9 +43,9 @@ jobs:
               'charity tv',
               'dr. pal tv',
               'mbc persia',
-              'ntv uae', 'al-manar', 'al mayadeen', 'libya al ahrar', 'nabaa tv', 'taha tv', '3.16 channel', 'al iman', 'al rayan old tv', 'al rayyan old', 'al shallal', 'al wousta', 'dr pal tv', 'dubai sports', 'abu dhabi sports',
+              'ntv uae', 'al-manar', 'al mayadeen', 'libya al ahrar', 'nabaa tv', 'taha tv', '3.16 channel', 'al iman', 'al rayan old tv', 'al rayyan old', 'al shallal', 'al wousta', 'dr pal tv', 'dubai sports', 'abu dhabi sports', 'afarin baxcha', 'afarin tv', 'al janoub tv', 'al-jawadain tv', 'al-naeem tv', 'alabbassia tv', 'amozhgary tv', 'anwar tv 2', 'beitolabbas tv', 'karbala documentary', 'marjaeyat',
           ]
-          # Entries forced into the الرياضية group (case-insensitive name match).
+          # Entries forced into the رياضي group (case-insensitive name match).
           # Dubai Sports / Abu Dhabi Sports are excluded (see excluded_names)
           # and are not added explicitly; any such entries are removed.
           sports_names = [
@@ -68,8 +68,8 @@ jobs:
               ('senses tv', 'Music'),
               ('jordan archive', 'Culture'),
               ('jordan tourism', 'Culture'),          ('star movies middle east', 'Movies'), ('star world middle east', 'Movies'),
-              ('jordan sport', 'الرياضية'),
-              ('bein 4k', 'الرياضية'), ('prime (syria)', 'الرياضية'), ('alikhbaria syria', 'أخبار'), ('al-souriya tv', 'عامة'), ('halab today tv', 'عامة'), ('syria tv', 'عامة'), ('syrian news channel', 'عامة'),
+              ('jordan sport', 'رياضي'),
+              ('bein 4k', 'رياضي'), ('prime (syria)', 'رياضي'), ('alikhbaria syria', 'أخبار'), ('al-souriya tv', 'عامة'), ('halab today tv', 'عامة'), ('syria tv', 'عامة'), ('syrian news channel', 'عامة'),
           ]
           drama_groups = {'comedy', 'series', 'classic', 'classics', 'family', 'entertainment'}  # entertainment merged into Culture below
           group_re = re.compile(r'group-title="([^"]*)"')
@@ -80,7 +80,7 @@ jobs:
               # Multi-category values such as "Documentary;Education" or
               # "Education;Documentary": remap each category, then de-duplicate
               for part in re.split(r'[;,]', match.group(1)):
-                  part = 'الرياضية' if part.strip().lower() == 'sports' else part.strip()
+                  part = 'رياضي' if part.strip().lower() == 'sports' else part.strip()
                   if not part:
                       continue
                   if part.lower() in drama_groups:
@@ -110,12 +110,12 @@ jobs:
                       i += 1
                   name = line.rsplit(',', 1)[-1].strip()
                   name_lower = name.lower()
-                  if 'stingray' not in name_lower and (blocked.search(line) or any(re.sub(r'[^a-z0-9]+', ' ', excluded.lower()).strip() in re.sub(r'[^a-z0-9]+', ' ', name_lower).strip() for excluded in excluded_names)):
+                  if 'stingray' not in name_lower and (blocked.search(line) or any(re.sub(r'[^a-z0-9]+', '', excluded.lower()) in re.sub(r'[^a-z0-9]+', '', name_lower) for excluded in excluded_names)):
                       removed += 1
                       continue
                   forced_group = 'Culture' if any(n in name_lower for n in ('thaqafiya', 'althakafia', 'al araby 2', 'sharjah tv', 'oman cultural', 'iraqi cultural', 'العراقية الثقافية')) else 'Documentary' if any(n in name_lower for n in ('al jazeera documentary', 'national geographic abu dhabi')) else (m.group(1) if (m := group_re.search(line)) and m.group(1) in {'سوريا', 'العراق'} else 'موسيقى أمريكية' if 'stingray' in name_lower else 'Radio' if 'radio' in name_lower else next((group for needle, group in group_overrides if needle in name_lower), None))
                   if forced_group is None and any(sport in name_lower for sport in sports_names):
-                      forced_group = 'الرياضية'
+                      forced_group = 'رياضي'
                   if forced_group:
                       if group_re.search(line):
                           line = group_re.sub(f'group-title="{forced_group}"', line, count=1)
@@ -171,11 +171,11 @@ jobs:
               kept.extend(star_world_entry)
           # Oman/Kuwait/Bahrain sports channels from iptv-org (om/kw/bh) are absent from the merged playlists, so add them explicitly.
           gulf_sports_entries = [
-              ('oman sports tv', '#EXTINF:-1 tvg-id="OmanSportsTV.om@SD" tvg-logo="https://i.imgur.com/1omi7p8.png" group-title="الرياضية",Oman Sports TV (1080p) [Not 24/7]' + chr(10), 'https://partneta.cdn.mgmlcdn.com/omsport/smil:omsport.stream.smil/chunklist.m3u8' + chr(10)),
-              ('ktv sport', '#EXTINF:-1 tvg-id="KTVSport.kw@SD" tvg-logo="https://i.imgur.com/R1hGX1d.png" group-title="الرياضية",KTV Sport (1080p)' + chr(10), 'https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8' + chr(10)),
-              ('ktv sport plus', '#EXTINF:-1 tvg-id="KTVSportPlus.kw@SD" tvg-logo="https://i.imgur.com/l4oX0gf.png" group-title="الرياضية",KTV Sport Plus (1080p)' + chr(10), 'https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8' + chr(10)),
-              ('bahrain sports 1', '#EXTINF:-1 tvg-id="BahrainSports1.bh@SD" tvg-logo="https://i.imgur.com/fBpLsbC.png" group-title="الرياضية",Bahrain Sports 1 (720p) [Not 24/7]' + chr(10), 'https://5c7b683162943.streamlock.net/live/ngrp:sportsone_all/playlist.m3u8' + chr(10)),
-              ('bahrain sports 2', '#EXTINF:-1 tvg-id="BahrainSports2.bh@SD" tvg-logo="https://i.imgur.com/ZkuZmIo.png" group-title="الرياضية",Bahrain Sports 2 (720p) [Not 24/7]' + chr(10), 'https://5c7b683162943.streamlock.net/live/ngrp:bahrainsportstwo_all/playlist.m3u8' + chr(10)),
+              ('oman sports tv', '#EXTINF:-1 tvg-id="OmanSportsTV.om@SD" tvg-logo="https://i.imgur.com/1omi7p8.png" group-title="رياضي",Oman Sports TV (1080p) [Not 24/7]' + chr(10), 'https://partneta.cdn.mgmlcdn.com/omsport/smil:omsport.stream.smil/chunklist.m3u8' + chr(10)),
+              ('ktv sport', '#EXTINF:-1 tvg-id="KTVSport.kw@SD" tvg-logo="https://i.imgur.com/R1hGX1d.png" group-title="رياضي",KTV Sport (1080p)' + chr(10), 'https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8' + chr(10)),
+              ('ktv sport plus', '#EXTINF:-1 tvg-id="KTVSportPlus.kw@SD" tvg-logo="https://i.imgur.com/l4oX0gf.png" group-title="رياضي",KTV Sport Plus (1080p)' + chr(10), 'https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8' + chr(10)),
+              ('bahrain sports 1', '#EXTINF:-1 tvg-id="BahrainSports1.bh@SD" tvg-logo="https://i.imgur.com/fBpLsbC.png" group-title="رياضي",Bahrain Sports 1 (720p) [Not 24/7]' + chr(10), 'https://5c7b683162943.streamlock.net/live/ngrp:sportsone_all/playlist.m3u8' + chr(10)),
+              ('bahrain sports 2', '#EXTINF:-1 tvg-id="BahrainSports2.bh@SD" tvg-logo="https://i.imgur.com/ZkuZmIo.png" group-title="رياضي",Bahrain Sports 2 (720p) [Not 24/7]' + chr(10), 'https://5c7b683162943.streamlock.net/live/ngrp:bahrainsportstwo_all/playlist.m3u8' + chr(10)),
           ]
           for needle, extinf, stream in gulf_sports_entries:
               if not any(needle in l.lower() for l in kept if l.startswith('#EXTINF')):
@@ -195,11 +195,11 @@ jobs:
                   kept.extend([extinf, stream])
           # Final Arabic group renames, multi-category values part by part;
           # Stingray becomes موسيقى أمريكية; others stay as is.
-          cultural_documentary_entries = [('al jazeera documentary', '#EXTINF:-1 tvg-id="AlJazeeraDocumentary.qa@SD" group-title="وثائقي",Al Jazeera Documentary (1080p)' + chr(10), 'https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8' + chr(10)), ('saudi thaqafiya', '#EXTINF:-1 tvg-id="SaudiThaqafiya.sa@SD" group-title="الثقافية",Saudi Thaqafiya (1080p) [Geo-blocked]' + chr(10), 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-thaqafeyyah/28c0d2a20dbf1dc049ce15d3973f494b/index.m3u8' + chr(10)), ('al araby 2', '#EXTINF:-1 tvg-id="AlAraby2.qa@SD" group-title="الثقافية",Al Araby 2 (1080p)' + chr(10), 'https://live.kwikmotion.com/alaraby2live/alaraby2.smil/playlist.m3u8' + chr(10)), ('sharjah tv', '#EXTINF:-1 tvg-id="SharjahTV.ae@HD" group-title="الثقافية",Sharjah TV (1080p)' + chr(10), 'https://live.kwikmotion.com/smc1live/smc1tv.smil/playlist.m3u8' + chr(10)), ('oman althakafia', '#EXTINF:-1 tvg-id="OmanTVCultural.om@SD" group-title="الثقافية",Oman Althakafia (1080p)' + chr(10), 'https://partwota.cdn.mgmlcdn.com/omcultural/smil:omcultural.stream.smil/chunklist.m3u8' + chr(10))]; [kept.extend([extinf, stream]) for needle, extinf, stream in cultural_documentary_entries if not any(needle in l.lower() for l in kept if l.startswith('#EXTINF'))]; final_group_map = {'culture': 'الثقافية', 'movies': 'أفلام', 'news': 'أخبار', 'drama': 'دراما', 'kids': 'أطفال', 'religious': 'إيمانيات', 'cooking': 'طبخ', 'documentary': 'وثائقي', 'business': 'أعمال', 'music': 'موسيقى', 'general': 'عامة', 'radio': 'راديو', 'stingray': 'موسيقى أمريكية', 'سوريا': 'عامة', 'syria': 'عامة'}
+          cultural_documentary_entries = [('al jazeera documentary', '#EXTINF:-1 tvg-id="AlJazeeraDocumentary.qa@SD" group-title="وثائقي",Al Jazeera Documentary (1080p)' + chr(10), 'https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8' + chr(10)), ('saudi thaqafiya', '#EXTINF:-1 tvg-id="SaudiThaqafiya.sa@SD" group-title="ثقافي",Saudi Thaqafiya (1080p) [Geo-blocked]' + chr(10), 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-thaqafeyyah/28c0d2a20dbf1dc049ce15d3973f494b/index.m3u8' + chr(10)), ('al araby 2', '#EXTINF:-1 tvg-id="AlAraby2.qa@SD" group-title="ثقافي",Al Araby 2 (1080p)' + chr(10), 'https://live.kwikmotion.com/alaraby2live/alaraby2.smil/playlist.m3u8' + chr(10)), ('sharjah tv', '#EXTINF:-1 tvg-id="SharjahTV.ae@HD" group-title="ثقافي",Sharjah TV (1080p)' + chr(10), 'https://live.kwikmotion.com/smc1live/smc1tv.smil/playlist.m3u8' + chr(10)), ('oman althakafia', '#EXTINF:-1 tvg-id="OmanTVCultural.om@SD" group-title="ثقافي",Oman Althakafia (1080p)' + chr(10), 'https://partwota.cdn.mgmlcdn.com/omcultural/smil:omcultural.stream.smil/chunklist.m3u8' + chr(10))]; [kept.extend([extinf, stream]) for needle, extinf, stream in cultural_documentary_entries if not any(needle in l.lower() for l in kept if l.startswith('#EXTINF'))]; final_group_map = {'culture': 'ثقافي', 'undefined': 'عامة', '': 'عامة', 'movies': 'أفلام', 'news': 'أخبار', 'drama': 'دراما', 'kids': 'أطفال', 'religious': 'إيمانيات', 'cooking': 'طبخ', 'documentary': 'وثائقي', 'business': 'أعمال', 'music': 'موسيقى', 'general': 'عامة', 'radio': 'راديو', 'stingray': 'موسيقى أمريكية', 'سوريا': 'عامة', 'syria': 'عامة'}
           def final_group(m):
               parts = [final_group_map.get(p.strip().lower(), p.strip()) for p in m.group(1).split(';')]
               return 'group-title="' + ';'.join(dict.fromkeys(parts)) + '"'
-          kept = [re.sub(r'group-title="([^"]*)"', final_group, l) if l.startswith('#EXTINF') else l for l in kept]
+          kept = [(re.sub(r'group-title="([^"]*)"', final_group, l) if 'group-title="' in l else re.sub(r'^(#EXTINF:[^ ,]+)', r'\1 group-title="عامة"', l, count=1)) if l.startswith('#EXTINF') else l for l in kept]
           # Sort entries alphabetically by group-title, then channel name.
           header = [l for l in kept if l.startswith('#EXTM3U')]
           entries = []
