@@ -31,7 +31,7 @@ jobs:
           path = Path('arabtv.m3u')
           lines = path.read_text(encoding='utf-8').splitlines(keepends=True)
           # Existing exclusions (whole entry, as before)
-          blocked = re.compile(r'btl|nour|peace', re.IGNORECASE)
+          blocked = re.compile(r'btl|nour|peace', re.IGNORECASE); dead_tvg_ids = {'alsunnahalnabawiyahtv.sa', 'alquranalkareemtv.sa', 'thikrayattv.sa', 'jeddahradio.sa', 'saudisportschannel1.sa', 'saudisportschannel2.sa', 'saudisportschannel3.sa', 'saudisportschannel4.sa', 'nrttv.iq', 'emantv.iq', 'alsharqiya.iq', 'dubaitvinternational.ae'}; dead_names = {'السنة النبوية', 'القرآن الكريم', 'ذكريات', 'إذاعة جدة', 'السعودية الرياضية 1', 'السعودية الرياضية 2', 'السعودية الرياضية 3', 'السعودية الرياضية 4', 'إن آر تي', 'إيمان', 'الشرقية', 'دبي الدولية', 'al sunnah al nabawiyah tv', 'al quran al kareem tv', 'thikrayat tv', 'jeddah radio', 'saudi sports channel 1', 'saudi sports channel 2', 'saudi sports channel 3', 'saudi sports channel 4', 'nrt', 'nrt tv', 'eman tv', 'al sharqiya', 'al sharqiya tv', 'dubai tv international', 'dubai international'}  # 12 dead (404) channels only; keep 403/timeout/other
           # Additional exclusions: case-insensitive match on the channel name
           # (the text after the last comma of the #EXTINF line), whole entry removed
           excluded_names = ['abnsat', 'ava family', 'ava media', 'al-aimma tv', 'manu chat',
@@ -106,8 +106,8 @@ jobs:
                       entry.append(lines[i])
                       i += 1
                   name = line.rsplit(',', 1)[-1].strip()
-                  name_lower = name.lower()
-                  if 'stingray' not in name_lower and (blocked.search(line) or any(re.sub(r'[^a-z0-9]+', '', excluded.lower()) in re.sub(r'[^a-z0-9]+', '', name_lower) for excluded in excluded_names)):
+                  name_lower = name.lower(); tvg_id_match = re.search(r'tvg-id="([^"]*)"', line); tvg_id = tvg_id_match.group(1).split('@')[0].lower() if tvg_id_match else ''
+                  if tvg_id in dead_tvg_ids or name in dead_names or re.sub(r'\s*[\(\[][^\(\)\[\]]*[\)\]]\s*$', '', name_lower).strip() in dead_names or ('stingray' not in name_lower and (blocked.search(line) or any(re.sub(r'[^a-z0-9]+', '', excluded.lower()) in re.sub(r'[^a-z0-9]+', '', name_lower) for excluded in excluded_names))):
                       removed += 1
                       continue
                   forced_group = 'Culture' if any(n in name_lower for n in ('thaqafiya', 'althakafia', 'al araby 2', 'sharjah tv', 'oman cultural', 'iraqi cultural', 'العراقية الثقافية')) else 'Documentary' if any(n in name_lower for n in ('al jazeera documentary', 'national geographic abu dhabi')) else (m.group(1) if (m := group_re.search(line)) and m.group(1) in {'سوريا'} else 'موسيقى أمريكية' if 'stingray' in name_lower else 'إيمانيات' if any(n in name_lower for n in ('sharjah radio quran', 'holy quran radio', 'nidae alislam radio')) else 'Radio' if 'radio' in name_lower else next((group for needle, group in group_overrides if needle in name_lower), None))
