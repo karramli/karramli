@@ -470,23 +470,23 @@ https://cdn3.wowza.com/1/OVRrOWxXUEswS2Yv/eGVxSWZy/hls/live/playlist.m3u8
 https://hms.pfs.gdn/v1/broadcast/onefm/playlist.m3u8
 #EXTINF:-1 tvg-id="OneTV.lb@SD" tvg-logo="https://i.imgur.com/O4DuR9G.png" group-title="موسيقى",ون تي في لبنان
 https://hms.pfs.gdn/v1/broadcast/one/playlist.m3u8
-#EXTINF:-1 tvg-id="QelloConcertsbyStingray.ca@SD" group-title="موسيقى أمريكية",Qello Concerts by Stingray
+#EXTINF:-1 tvg-logo="https://i.imgur.com/IRyFTWq.png" tvg-id="QelloConcertsbyStingray.ca@SD" group-title="موسيقى أمريكية",Qello Concerts by Stingray
 https://lotus.stingray.com/manifest/qello-qello001-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Christian Hits
 https://lotus.stingray.com/manifest/ose-144ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayCityscapes.ca@HD" group-title="موسيقى أمريكية",Stingray Cityscapes
+#EXTINF:-1 tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZlXPCl4ze9lr2DnadYazKxuyyEEWmgO1O1Q&s" tvg-id="StingrayCityscapes.ca@HD" group-title="موسيقى أمريكية",Stingray Cityscapes
 https://aka-live1050.delivery.roku.com/7572d640-7373-4137-8b14-a3afff395349/t2-origin/out/v1/live.m3u8
-#EXTINF:-1 tvg-id="StingrayClassicRock.ca@SD" group-title="موسيقى أمريكية",Stingray Classic Rock
+#EXTINF:-1 tvg-logo="https://i.imgur.com/FBgu8yB.png" tvg-id="StingrayClassicRock.ca@SD" group-title="موسيقى أمريكية",Stingray Classic Rock
 https://lotus.stingray.com/manifest/ose-101ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayClassica.ca@SD" group-title="موسيقى أمريكية",Stingray Classica
+#EXTINF:-1 tvg-logo="https://i.imgur.com/nh1k5RC.png" tvg-id="StingrayClassica.ca@SD" group-title="موسيقى أمريكية",Stingray Classica
 https://lotus.stingray.com/manifest/classica-cla008-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Country Greats
 https://lotus.stingray.com/manifest/ose-109ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayCozyCafe.ca@HD" group-title="موسيقى أمريكية",Stingray Cozy Cafe
+#EXTINF:-1 tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-PtqqxxfI0SgHcNO5YJqxdufqnVtPFwpDvQ&s" tvg-id="StingrayCozyCafe.ca@HD" group-title="موسيقى أمريكية",Stingray Cozy Cafe
 https://aka-live1050.delivery.roku.com/372c813e-1fb9-41d4-a4d0-5fbd803659c5/t2-origin/out/v1/live.m3u8
-#EXTINF:-1 tvg-id="StingrayDJAZZ.ca@SD" group-title="موسيقى أمريكية",Stingray DJAZZ
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Stingray_Djazz.png/960px-Stingray_Djazz.png" tvg-id="StingrayDJAZZ.ca@SD" group-title="موسيقى أمريكية",Stingray DJAZZ
 https://lotus.stingray.com/manifest/djazz-djaads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayEasyListening.ca@SD" group-title="موسيقى أمريكية",Stingray Easy Listening
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png" tvg-id="StingrayEasyListening.ca@SD" group-title="موسيقى أمريكية",Stingray Easy Listening
 https://lotus.stingray.com/manifest/ose-137ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Epoca Dorada Del Cine Mexicano
 https://lotus.stingray.com/manifest/ose-219ads-montreal/samsungtvplus/master.m3u8
@@ -496,7 +496,7 @@ https://lotus.stingray.com/manifest/ose-214ads-montreal/samsungtvplus/master.m3u
 https://lotus.stingray.com/manifest/ose-226ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Fado Classics
 https://lotus.stingray.com/manifest/ose-346ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayFlashback70s.ca@SD" group-title="موسيقى أمريكية",Stingray Flashback 70s
+#EXTINF:-1 tvg-logo="https://i.imgur.com/jf5C9QF.png" tvg-id="StingrayFlashback70s.ca@SD" group-title="موسيقى أمريكية",Stingray Flashback 70s
 https://lotus.stingray.com/manifest/ose-115ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Franco Country
 https://lotus.stingray.com/manifest/ose-010ads-montreal/samsungtvplus/master.m3u8
@@ -510,75 +510,75 @@ https://lotus.stingray.com/manifest/ose-455ads-montreal/samsungtvplus/master.m3u
 https://lotus.stingray.com/manifest/ose-815ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Hip Hop R&B
 https://lotus.stingray.com/manifest/ose-133ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayHitList.ca@SD" group-title="موسيقى أمريكية",Stingray Hit List
+#EXTINF:-1 tvg-logo="https://i.imgur.com/lgpIwId.png" tvg-id="StingrayHitList.ca@SD" group-title="موسيقى أمريكية",Stingray Hit List
 https://lotus.stingray.com/manifest/ose-107ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayHolidayHits.ca@SD" group-title="موسيقى أمريكية",Stingray Holiday Hits
+#EXTINF:-1 tvg-logo="https://i.imgur.com/4xVVKH8.png" tvg-id="StingrayHolidayHits.ca@SD" group-title="موسيقى أمريكية",Stingray Holiday Hits
 https://lotus.stingray.com/manifest/ose-155ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayHolidayscapes.ca@HD" group-title="موسيقى أمريكية",Stingray Holidayscapes
+#EXTINF:-1 tvg-logo="https://images.plex.tv/photo?size=large-1920&scale=1&url=https%3A%2F%2Fprovider-static.plex.tv%2Fepg%2Fcms%2Fproduction%2F9cb4b15c-8244-4499-ae2c-9a92d4cdff6d%2F13895_SHS_Plex_Logos_Holidays_1500x1000_Dark-Background.png" tvg-id="StingrayHolidayscapes.ca@HD" group-title="موسيقى أمريكية",Stingray Holidayscapes
 https://d10cyxntpn0bwm.cloudfront.net/master.m3u8
-#EXTINF:-1 tvg-id="StingrayHolidayscapes.ca@HD" group-title="موسيقى أمريكية",Stingray Holidayscapes
+#EXTINF:-1 tvg-logo="https://images.plex.tv/photo?size=large-1920&scale=1&url=https%3A%2F%2Fprovider-static.plex.tv%2Fepg%2Fcms%2Fproduction%2F9cb4b15c-8244-4499-ae2c-9a92d4cdff6d%2F13895_SHS_Plex_Logos_Holidays_1500x1000_Dark-Background.png" tvg-id="StingrayHolidayscapes.ca@HD" group-title="موسيقى أمريكية",Stingray Holidayscapes
 https://lotus.stingray.com/manifest/holidayscapes-hol001ads_hol001-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayHolidayscapes.ca@HD" group-title="موسيقى أمريكية",Stingray Holidayscapes
+#EXTINF:-1 tvg-logo="https://images.plex.tv/photo?size=large-1920&scale=1&url=https%3A%2F%2Fprovider-static.plex.tv%2Fepg%2Fcms%2Fproduction%2F9cb4b15c-8244-4499-ae2c-9a92d4cdff6d%2F13895_SHS_Plex_Logos_Holidays_1500x1000_Dark-Background.png" tvg-id="StingrayHolidayscapes.ca@HD" group-title="موسيقى أمريكية",Stingray Holidayscapes
 https://plextv.ott-channels.stingray.com/holidayscapes/master.m3u8
-#EXTINF:-1 tvg-id="StingrayHotCountry.ca@SD" group-title="موسيقى أمريكية",Stingray Hot Country
+#EXTINF:-1 tvg-logo="https://i.imgur.com/PZhxyIT.png" tvg-id="StingrayHotCountry.ca@SD" group-title="موسيقى أمريكية",Stingray Hot Country
 https://lotus.stingray.com/manifest/ose-108ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Italo Disco
 https://lotus.stingray.com/manifest/ose-311ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayJukeboxOldies.ca@SD" group-title="موسيقى أمريكية",Stingray Jukebox Oldies
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png" tvg-id="StingrayJukeboxOldies.ca@SD" group-title="موسيقى أمريكية",Stingray Jukebox Oldies
 https://lotus.stingray.com/manifest/ose-021ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayKaraoke.ca@SD" group-title="موسيقى أمريكية",Stingray Karaoke
+#EXTINF:-1 tvg-logo="https://i.imgur.com/9TLTLS3.png" tvg-id="StingrayKaraoke.ca@SD" group-title="موسيقى أمريكية",Stingray Karaoke
 https://lotus.stingray.com/manifest/karaoke-kar000-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray le Palmares
 https://lotus.stingray.com/manifest/ose-060ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="MovieMusicbyStingray.ca@HD" group-title="موسيقى أمريكية",Stingray Movie Music
+#EXTINF:-1 tvg-logo="https://provider-static.plex.tv/epg/cms/production/a28301e1-00c2-4783-9a44-1e822be96cb9/11810_MMS_Plex-TV_Channel-Logo_1500x1000_V01-Color-Rev.png" tvg-id="MovieMusicbyStingray.ca@HD" group-title="موسيقى أمريكية",Stingray Movie Music
 https://lotus.stingray.com/manifest/cmusic-cme004-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray MPB
 https://lotus.stingray.com/manifest/ose-204ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Music For Focus
 https://lotus.stingray.com/manifest/ose-814ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayNaturescape.ca@SD" group-title="موسيقى أمريكية",Stingray Naturescape
+#EXTINF:-1 tvg-logo="https://i.imgur.com/882kd90.png" tvg-id="StingrayNaturescape.ca@SD" group-title="موسيقى أمريكية",Stingray Naturescape
 https://lotus.stingray.com/manifest/naturescape-a003-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Nostalgie
 https://lotus.stingray.com/manifest/ose-014ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayNothinBut90s.ca@SD" group-title="موسيقى أمريكية",Stingray Nothin' But 90s
+#EXTINF:-1 tvg-logo="https://i.imgur.com/Tq3I0po.png" tvg-id="StingrayNothinBut90s.ca@SD" group-title="موسيقى أمريكية",Stingray Nothin' But 90s
 https://lotus.stingray.com/manifest/ose-142ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Peaceful Piano
 https://lotus.stingray.com/manifest/ose-807ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayPopAdult.ca@SD" group-title="موسيقى أمريكية",Stingray Pop Adult
+#EXTINF:-1 tvg-logo="https://i.imgur.com/H2ugC9L.png" tvg-id="StingrayPopAdult.ca@SD" group-title="موسيقى أمريكية",Stingray Pop Adult
 https://lotus.stingray.com/manifest/ose-104ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Pop Mexicano 80s
 https://lotus.stingray.com/manifest/ose-218ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Reggaeton
 https://lotus.stingray.com/manifest/ose-176ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayEverything80s.ca@SD" group-title="موسيقى أمريكية",Stingray Remember the 80s
+#EXTINF:-1 tvg-logo="https://i.imgur.com/6E3wYrb.png" tvg-id="StingrayEverything80s.ca@SD" group-title="موسيقى أمريكية",Stingray Remember the 80s
 https://lotus.stingray.com/manifest/ose-128ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayRockAlternative.ca@SD" group-title="موسيقى أمريكية",Stingray Rock Alternative
+#EXTINF:-1 tvg-logo="https://i.imgur.com/mt8ulVX.png" tvg-id="StingrayRockAlternative.ca@SD" group-title="موسيقى أمريكية",Stingray Rock Alternative
 https://lotus.stingray.com/manifest/ose-102ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayRomanceLatino.ca@SD" group-title="موسيقى أمريكية",Stingray Romance Latino
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png" tvg-id="StingrayRomanceLatino.ca@SD" group-title="موسيقى أمريكية",Stingray Romance Latino
 https://lotus.stingray.com/manifest/ose-202ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingraySmoothJazz.ca@SD" group-title="موسيقى أمريكية",Stingray Smooth Jazz
+#EXTINF:-1 tvg-logo="https://i.imgur.com/h1DsOzH.png" tvg-id="StingraySmoothJazz.ca@SD" group-title="موسيقى أمريكية",Stingray Smooth Jazz
 https://lotus.stingray.com/manifest/ose-140ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Soccer Anthems
 https://lotus.stingray.com/manifest/ose-347ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Soft Hits
 https://lotus.stingray.com/manifest/ose-237ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingraySoulStorm.ca@SD" group-title="موسيقى أمريكية",Stingray Soul Storm
+#EXTINF:-1 tvg-logo="https://i.imgur.com/dU1KC3f.png" tvg-id="StingraySoulStorm.ca@SD" group-title="موسيقى أمريكية",Stingray Soul Storm
 https://lotus.stingray.com/manifest/ose-134ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Souvenirs
 https://lotus.stingray.com/manifest/ose-012ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Thai Pop
 https://lotus.stingray.com/manifest/ose-314ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayTheSpa.ca@SD" group-title="موسيقى أمريكية",Stingray The Spa
+#EXTINF:-1 tvg-logo="https://i.imgur.com/ywAN923.png" tvg-id="StingrayTheSpa.ca@SD" group-title="موسيقى أمريكية",Stingray The Spa
 https://lotus.stingray.com/manifest/ose-122ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray TikTok Radio
 https://lotus.stingray.com/manifest/ose-185ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayTodaysKPop.ca@SD" group-title="موسيقى أمريكية",Stingray Today's KPOP
+#EXTINF:-1 tvg-logo="https://i.imgur.com/mMbntB5.png" tvg-id="StingrayTodaysKPop.ca@SD" group-title="موسيقى أمريكية",Stingray Today's KPOP
 https://lotus.stingray.com/manifest/ose-317ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="StingrayTodaysLatinPop.ca@SD" group-title="موسيقى أمريكية",Stingray Today's Latin Pop
+#EXTINF:-1 tvg-logo="https://i.imgur.com/Os3kRRP.png" tvg-id="StingrayTodaysLatinPop.ca@SD" group-title="موسيقى أمريكية",Stingray Today's Latin Pop
 https://lotus.stingray.com/manifest/ose-190ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="" group-title="موسيقى أمريكية",Stingray Y2K
 https://lotus.stingray.com/manifest/ose-232ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="ZenLIFEbyStingray.ca@HD" group-title="موسيقى أمريكية",Stingray ZenLIFE
+#EXTINF:-1 tvg-logo="https://www.stingray.com/wp-content/uploads/2023/12/stingray_zenlifebystingray_white.svg" tvg-id="ZenLIFEbyStingray.ca@HD" group-title="موسيقى أمريكية",Stingray ZenLIFE
 https://lotus.stingray.com/manifest/zenlife-zen001-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="AlJazeeraDocumentary.qa@SD" tvg-logo="https://i.imgur.com/5dNJlLo.png" group-title="وثائقي",الجزيرة الوثائقية
 https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8
