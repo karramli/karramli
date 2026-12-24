@@ -194,12 +194,12 @@ https://playlist.fasttvcdn.com/pl/cc0blorawy1ibohhrupraa/Comedy/playlist.m3u8
 http://185.9.2.18/chid_352/index.m3u8
 #EXTINF:-1 tvg-id="BabAlHara.sa@SD" tvg-logo="https://i.imgur.com/QtlnZbq.png" group-title="دراما",باب الحارة
 https://shd-amg-fast.edgenextcdn.net/tx010/playlist.m3u8
+#EXTINF:-1 tvg-id="beINSeries1.qa@SD" tvg-logo="https://i.imgur.com/nCkbPOD.png" group-title="دراما",بي إن 1 مسلسلات
+http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_series_hd_1/index.m3u8
+#EXTINF:-1 tvg-id="beINSeries2.qa@SD" tvg-logo="https://i.imgur.com/c0B8bmf.png" group-title="دراما",بي إن 2 مسلسلات
+http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_series_hd_2/index.m3u8
 #EXTINF:-1 tvg-id="beINDrama1.qa@SD" tvg-logo="https://i.imgur.com/d6AGFro.png" group-title="دراما",بي إن دراما 1
 http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_drama_hd/index.m3u8
-#EXTINF:-1 tvg-id="beINSeries1.qa@SD" tvg-logo="https://i.imgur.com/nCkbPOD.png" group-title="دراما",بي إن سيريز 1
-http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_series_hd_1/index.m3u8
-#EXTINF:-1 tvg-id="beINSeries2.qa@SD" tvg-logo="https://i.imgur.com/c0B8bmf.png" group-title="دراما",بي إن سيريز 2
-http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_series_hd_2/index.m3u8
 #EXTINF:-1 tvg-id="DMCDrama.eg@SD" tvg-logo="https://i.imgur.com/OOXylJI.png" group-title="دراما",دي إم سي دراما
 http://edge02.cdn.omxx.net/live/ar/eg/dmc/dmc_drama/index.m3u8
 #EXTINF:-1 tvg-id="RotanaDrama.sa@SD" tvg-logo="https://i.imgur.com/btnhPjZ.png" http-referrer="https://rotana.net/" group-title="دراما",روتانا دراما
