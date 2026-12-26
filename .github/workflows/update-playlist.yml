@@ -280,7 +280,7 @@ jobs:
           def sort_key(entry):
               group = entry[0].split('group-title="', 1)[-1].split('"', 1)[0] if 'group-title="' in entry[0] else ''
               return (group.casefold(), entry[0].rsplit(',', 1)[-1].strip().casefold())
-          # Tag channels absent from previous playlist as جديد (original group kept too); tag drops next run
+          # Single category only: channels absent from previous playlist get جديد only; others keep their first category
           _prev_path = Path('previous-arabtv.m3u')
           _prev_text = _prev_path.read_text(encoding='utf-8') if _prev_path.exists() else ''
           _prev_ids = {x.lower() for x in re.findall(r'tvg-id="([^"]+)"', _prev_text)}
@@ -300,12 +300,12 @@ jobs:
               def _groups(m):
                   groups = [g for g in m.group(1).split(';') if g and g != 'جديد']
                   if add:
-                      groups.append('جديد')
-                  return 'group-title="' + ';'.join(groups) + '"'
+                      groups = ['جديد']
+                  return 'group-title="' + (groups[0] if groups else 'جديد') + '"'
               return re.sub(r'group-title="([^"]*)"', _groups, entry, count=1)
           entries = [[_set_new(e[0], _is_new(e))] + list(e[1:]) for e in entries]
           print('channels tagged جديد:', sum(1 for e in entries if any('جديد' in x for x in e)))
-          # JOAESA working channels, always under جديد (added after new-tagging so the tag is not stripped next run)
+          # JOAESA working channels (single category: جديد only when new, otherwise their category)
           _joaesa_channels = [
               ('ذكريات', '', 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-thikrayat/8cfa8fe0c96275735745b89c683b27e3/index.m3u8'),
               ('MBC مصر دراما', '', 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8'),
@@ -330,9 +330,9 @@ jobs:
           for _name, _logo, _url in _joaesa_channels:
               if _url in _existing_urls:
                   continue
-              _group = 'إيمانيات;جديد' if _name in ('القرآن الكريم', 'السنة النبوية') else 'رياضي;جديد' if _name.startswith('رياضات') else 'جديد'
-              if _name.lower() in _prev_names or _url in _prev_urls:
-                  _group = ';'.join(g for g in _group.split(';') if g != 'جديد') or 'جديد'
+              _group = 'إيمانيات' if _name in ('القرآن الكريم', 'السنة النبوية') else 'رياضي' if _name.startswith('رياضات') else 'جديد'
+              if _name.lower() not in _prev_names and _url not in _prev_urls:
+                  _group = 'جديد'
               entries.append([f'#EXTINF:-1 tvg-logo="{_logo}" group-title="{_group}",{_name}' + chr(10), _url + chr(10)])
           entries.sort(key=sort_key)
           kept = header + [line for entry in entries for line in entry]
