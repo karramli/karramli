@@ -551,3 +551,58 @@ jobs:
           git config user.name "github-actions[bot]"
           git add arabtv.m3u
           if git diff --cached --quiet; then echo "No changes"; else git commit -m "Add global sports channels to رياضي (single category)" && git push; fi
+
+
+      - name: Add movie channels to أفلام only
+        run: |
+          python3 - << 'PY'
+          import re
+          from pathlib import Path
+          channels = [
+              ('إم بي سي 2', 'MBC2', 'http://185.9.2.18/chid_375/index.m3u8', {'mbc2', 'mbc 2', 'إم بي سي 2', 'ام بي سي 2'}),
+              ('إم بي سي أكشن', 'MBCAction', 'http://185.9.2.18/chid_378/index.m3u8', {'mbc action', 'mbcaction', 'إم بي سي أكشن', 'ام بي سي اكشن'}),
+              ('إم بي سي ماكس', 'MBCMax', 'http://edge02.cdn.omxx.net/live/ar/sa/mbc/mbc_max/index.m3u8', {'mbc max', 'mbcmax', 'إم بي سي ماكس', 'ام بي سي ماكس'}),
+              ('تي سي إم الشرق الأوسط', 'TCMME', 'http://edge02.cdn.omxx.net/live/ar/ae/osn/osn_tcm/index.m3u8', {'tcm me', 'tcm', 'تي سي إم الشرق الأوسط', 'تي سي إم'}),
+              ('أفلام', 'AflamTV', 'http://edge02.cdn.omxx.net/live/ar/ma/xx/aflam/index.m3u8', {'aflam tv', 'aflam', 'أفلام', 'افلام'}),
+          ]
+          path = Path('arabtv.m3u')
+          text = path.read_text(encoding='utf-8')
+          header = [l for l in text.splitlines() if l.startswith('#EXTM3U')][:1] or ['#EXTM3U']
+          entries, cur = [], None
+          for line in text.splitlines():
+              if line.startswith('#EXTINF'):
+                  cur = [line]; entries.append(cur)
+              elif cur is not None and line.strip():
+                  cur.append(line)
+          def attr(e, k):
+              m = re.search(k + r'="([^"]*)"', e[0]); return m.group(1) if m else ''
+          def clean_name(e):
+              n = e[0].split(',', 1)[-1].strip()
+              n = re.sub(r'\([^)]*\)|\[[^]]*\]', '', n)
+              n = re.sub(r'\b(HD|SD|FHD|4K)\b', '', n, flags=re.I)
+              return re.sub(r'\s+', ' ', n).strip().lower()
+          urls = {c[2] for c in channels}
+          ids = {c[1].lower() for c in channels} | {'mbc2.sa', 'mbcaction.sa', 'mbcmax.sa', 'tcm.ae', 'aflam.ma'}
+          aliases = set().union(*(c[3] for c in channels))
+          def is_dup(e):
+              return (len(e) > 1 and e[-1] in urls) or attr(e, 'tvg-id').split('@')[0].lower() in ids or clean_name(e) in aliases
+          entries = [e for e in entries if not is_dup(e)]
+          new = [[f'#EXTINF:-1 tvg-id="{tid}" tvg-name="{name}" group-title="أفلام",{name}', url] for name, tid, url, _ in channels]
+          idx = next((i for i, e in enumerate(entries) if attr(e, 'group-title') == 'أفلام'), len(entries))
+          entries[idx:idx] = new
+          out = header + [l for e in entries for l in e]
+          path.write_text('\n'.join(out) + '\n', encoding='utf-8')
+          for name, tid, url, _ in channels:
+              hits = [e for e in entries if len(e) > 1 and e[-1] == url]
+              assert len(hits) == 1, (name, len(hits))
+              assert attr(hits[0], 'group-title') == 'أفلام', name
+              assert hits[0][0].split(',', 1)[-1] == name, name
+              print('MOVIE', name, url, 'group=أفلام')
+          semi = sum(1 for e in entries if ';' in attr(e, 'group-title'))
+          print('VERIFY total=%d movies_added=%d semicolon_groups=%d' % (len(entries), len(new), semi))
+          assert semi == 0, 'dual category found'
+          PY
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add arabtv.m3u
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Add movie channels to أفلام" && git push; fi
