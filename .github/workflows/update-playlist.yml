@@ -426,3 +426,128 @@ jobs:
               with open(summary, 'a', encoding='utf-8') as f:
                   f.write(report + chr(10))
           PY
+
+      - name: Add global sports channels to رياضي and verify single category
+        run: |
+          python3 - <<'PY'
+          import re, urllib.request
+          from pathlib import Path
+          def fetch(url):
+              req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+              return urllib.request.urlopen(req, timeout=60).read().decode('utf-8', 'replace')
+          try:
+              src = fetch('https://iptv-org.github.io/iptv/index.m3u')
+          except Exception as ex:
+              print('index.m3u failed, using sports.m3u:', ex)
+              src = fetch('https://iptv-org.github.io/iptv/categories/sports.m3u')
+          def parse(text):
+              entries, cur = [], None
+              for raw in text.splitlines():
+                  line = raw.strip()
+                  if line.startswith('#EXTINF'):
+                      cur = [line]
+                  elif cur is not None and line.startswith('#'):
+                      cur.append(line)
+                  elif cur is not None and line:
+                      cur.append(line); entries.append(cur); cur = None
+              return entries
+          def name_of(e):
+              return e[0].rsplit(',', 1)[-1].strip()
+          def clean(n):
+              while True:
+                  m = re.sub(r'\s*[\(\[].*?[\)\]]\s*$', '', n).strip()
+                  if m == n:
+                      return n
+                  n = m
+          def attr(e, k):
+              m = re.search(k + r'="([^"]*)"', e[0])
+              return m.group(1) if m else ''
+          wanted = [
+              ('FIFA+', 'FIFA[+]'),
+              ('CBS Sports HQ', 'CBS Sports HQ'),
+              ('CBS Sports Golazo', 'CBS Sports Golazo( Network)?|Golazo Network'),
+              ('Red Bull TV', 'Red Bull TV'),
+              ('PGA', 'PGA( Tour)?( TV)?'),
+              ('MUTV', 'MUTV|Manchester United TV'),
+              ('FUEL TV', 'FUEL TV'),
+              ('beIN Sports XTRA', 'beIN Sports XTRA( en español| Español)?'),
+              ('Eurovision Sport', 'Eurovision Sports?'),
+              ('NBC Sports NOW', 'NBC Sports NOW'),
+              ('Eurosport 1', 'Eurosport 1'),
+              ('Eurosport 2', 'Eurosport 2'),
+              ('ESPN 1', 'ESPN( 1)?'),
+              ('ESPN 2', 'ESPN ?2'),
+              ('Fox Sports 1', 'Fox Sports 1'),
+              ('Sky Sport Uno', 'Sky Sport Uno'),
+              ('DAZN 1', 'DAZN 1( Bar)?'),
+              ('DAZN F1', 'DAZN F1'),
+              ('NBA TV', 'NBA TV'),
+              ('NFL Network', 'NFL Network'),
+              ('MLB Network', 'MLB Network'),
+              ('NHL Network', 'NHL Network'),
+              ('Golf Channel', '(The )?Golf Channel'),
+              ('WWE', 'WWE( Network)?'),
+              ('Premier Sports 1', 'Premier Sports 1'),
+              ('Real Madrid TV', 'Real Madrid TV'),
+          ]
+          src_entries = parse(src)
+          chosen, missing = [], []
+          for label, pat in wanted:
+              cands = []
+              for e in src_entries:
+                  n = clean(name_of(e))
+                  if re.fullmatch(pat, n, re.I):
+                      raw = name_of(e); score = 0
+                      if '1080' in raw: score += 3
+                      elif '720' in raw: score += 2
+                      if 'Geo-blocked' in raw: score -= 5
+                      if 'Not 24/7' in raw: score -= 2
+                      if 'español' in n.lower(): score -= 1
+                      if attr(e, 'tvg-id').lower().endswith(('.us', '.uk', '.int')): score += 1
+                      cands.append((score, e))
+              if not cands:
+                  missing.append(label); continue
+              cands.sort(key=lambda x: -x[0])
+              chosen.append((label, cands[0][1]))
+              print('SPORT', label, '->', name_of(cands[0][1]), attr(cands[0][1], 'tvg-id'))
+          print('MISSING', missing)
+          path = Path('arabtv.m3u')
+          text = path.read_text(encoding='utf-8')
+          header = [l for l in text.splitlines() if l.startswith('#EXTM3U')][:1] or ['#EXTM3U']
+          entries = parse(text)
+          for e in entries:
+              def repl(m):
+                  parts = [p.strip() for p in m.group(1).split(';') if p.strip()]
+                  g = 'جديد' if 'جديد' in parts else (parts[0] if parts else 'عام')
+                  return 'group-title="' + g + '"'
+              e[0] = re.sub(r'group-title="([^"]*)"', repl, e[0], count=1)
+          chosen_ids = {attr(e, 'tvg-id').split('@')[0].lower() for _, e in chosen if attr(e, 'tvg-id')}
+          chosen_urls = {e[-1] for _, e in chosen}
+          def is_wanted(e):
+              n = clean(name_of(e))
+              return attr(e, 'tvg-id').split('@')[0].lower() in chosen_ids or e[-1] in chosen_urls or any(re.fullmatch(p, n, re.I) for _, p in wanted)
+          entries = [e for e in entries if not is_wanted(e)]
+          new = []
+          for label, e in chosen:
+              n = clean(name_of(e)); tid = attr(e, 'tvg-id'); logo = attr(e, 'tvg-logo')
+              inf = '#EXTINF:-1'
+              if tid: inf += ' tvg-id="' + tid + '"'
+              if logo: inf += ' tvg-logo="' + logo + '"'
+              inf += ' group-title="رياضي",' + n
+              opts = [l for l in e[1:-1] if l.startswith('#EXTVLCOPT')]
+              new.append([inf] + opts + [e[-1]])
+          idx = max([i for i, e in enumerate(entries) if 'group-title="رياضي"' in e[0]], default=len(entries) - 1)
+          entries[idx+1:idx+1] = new
+          out = header + [l for e in entries for l in e]
+          path.write_text('\n'.join(out) + '\n', encoding='utf-8')
+          semi = sum(1 for e in entries if ';' in attr(e, 'group-title'))
+          sports = sum(1 for e in entries if attr(e, 'group-title') == 'رياضي')
+          print('VERIFY total=%d sports=%d added=%d missing=%d semicolon_groups=%d' % (len(entries), sports, len(new), len(missing), semi))
+          assert semi == 0, 'dual category found'
+          PY
+          grep -c '^#EXTINF' arabtv.m3u
+          grep -c 'group-title="[^"]*;' arabtv.m3u || true
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add arabtv.m3u
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Add global sports channels to رياضي (single category)" && git push; fi
