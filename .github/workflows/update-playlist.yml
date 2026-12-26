@@ -308,14 +308,14 @@ jobs:
           # JOAESA working channels (single category: جديد only when new, otherwise their category)
           _joaesa_channels = [
               ('ذكريات', '', 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-thikrayat/8cfa8fe0c96275735745b89c683b27e3/index.m3u8'),
-              ('MBC مصر دراما', '', 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8'),
-              ('MBC+ دراما', '', 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-plus-drama/e37251ec2aac8f6c98f75cd0fa37cd28/index.m3u8'),
+              ('إم بي سي مصر دراما', 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/MBC_Masr_Drama_Logo.svg/512px-MBC_Masr_Drama_Logo.svg.png', 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8'),
+              ('إم بي سي بلص دراما', 'https://upload.wikimedia.org/wikipedia/commons/0/0c/Logo_MBC_Drama_%2B.png', 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-plus-drama/e37251ec2aac8f6c98f75cd0fa37cd28/index.m3u8'),
               ('القرآن الكريم', 'https://i.imgur.com/lqVwrAF.png', 'http://m.live.net.sa:1935/live/quran/gmswf.m3u8'),
               ('السنة النبوية', '', 'http://m.live.net.sa:1935/live/sunnah/gmswf.m3u8'),
               ('الجزيرة مباشر 10', 'https://i.imgur.com/X80DqVf.png', 'https://live-hls-web-ajm2-fa.thehlive.com/AJM2/index.m3u8'),
               ('إل بي سي الدولية', 'https://s3.eu-central-1.amazonaws.com/rotana.website/channels/1688402500.webp', 'http://185.9.2.18/chid_521/index.m3u8'),
-              ('إذاعة جدة', '', 'https://live.kwikmotion.com/sbrksajeddahradiolive/srpksajeddahradio/chunks.m3u8'),
-              ('MBC FM', '', 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-fm/3f36f7db6086acf058dc51681c87f8ad/index.m3u8'),
+              ('إذاعة جدة', 'https://static.wikia.nocookie.net/logopedia/images/1/13/Jeddah_Radio_2021.svg/revision/latest?cb=20250722181923', 'https://live.kwikmotion.com/sbrksajeddahradiolive/srpksajeddahradio/chunks.m3u8'),
+              ('إذاعة أم بي سي', '', 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-fm/3f36f7db6086acf058dc51681c87f8ad/index.m3u8'),
               ('رياضات نسائية', '', 'https://bozztv.com/gusa/gusa-tvswsn/index.m3u8'),
               ('رياضات التنس', '', 'https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8'),
               ('رياضات شبكة الرياضة', '', 'https://sportsgrid-tribal.amagi.tv/playlist.m3u8'),
@@ -330,8 +330,8 @@ jobs:
           for _name, _logo, _url in _joaesa_channels:
               if _url in _existing_urls:
                   continue
-              _group = 'إيمانيات' if _name in ('القرآن الكريم', 'السنة النبوية') else 'رياضي' if _name.startswith('رياضات') else 'جديد'
-              if _name.lower() not in _prev_names and _url not in _prev_urls:
+              _group = 'إيمانيات' if _name in ('القرآن الكريم', 'السنة النبوية') else 'دراما' if _name in ('إم بي سي بلص دراما', 'إم بي سي مصر دراما', 'إل بي سي الدولية') else 'راديو' if _name.startswith('إذاعة') else 'رياضي' if _name.startswith('رياضات') else 'جديد'
+              if _group == 'جديد' and _name.lower() not in _prev_names and _url not in _prev_urls:
                   _group = 'جديد'
               entries.append([f'#EXTINF:-1 tvg-logo="{_logo}" group-title="{_group}",{_name}' + chr(10), _url + chr(10)])
           entries.sort(key=sort_key)
