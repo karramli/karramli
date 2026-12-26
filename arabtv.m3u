@@ -96,6 +96,16 @@ http://149.100.11.252:8000/play/a056/index.m3u8
 https://live.alarabiya.net/alarabiapublish/aswaaq.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="CNBCArabiya.ae@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/CNBC_Arabia_2025.svg/960px-CNBC_Arabia_2025.svg.png" group-title="أعمال",سي إن بي سي عربية
 https://cnbc-live.akamaized.net/cnbc/master.m3u8
+#EXTINF:-1 tvg-id="MBC2" tvg-name="إم بي سي 2" group-title="أفلام",إم بي سي 2
+http://185.9.2.18/chid_375/index.m3u8
+#EXTINF:-1 tvg-id="MBCAction" tvg-name="إم بي سي أكشن" group-title="أفلام",إم بي سي أكشن
+http://185.9.2.18/chid_378/index.m3u8
+#EXTINF:-1 tvg-id="MBCMax" tvg-name="إم بي سي ماكس" group-title="أفلام",إم بي سي ماكس
+http://edge02.cdn.omxx.net/live/ar/sa/mbc/mbc_max/index.m3u8
+#EXTINF:-1 tvg-id="TCMME" tvg-name="تي سي إم الشرق الأوسط" group-title="أفلام",تي سي إم الشرق الأوسط
+http://edge02.cdn.omxx.net/live/ar/ae/osn/osn_tcm/index.m3u8
+#EXTINF:-1 tvg-id="AflamTV" tvg-name="أفلام تي في المغربية" group-title="أفلام",أفلام تي في المغربية
+http://edge02.cdn.omxx.net/live/ar/ma/xx/aflam/index.m3u8
 #EXTINF:-1 tvg-id="MoviesThriller.sa@SD" tvg-logo="https://i.imgur.com/JWihdcl.png" group-title="أفلام",أفلام تشويق
 https://shd-amg-fast.edgenextcdn.net/tx012/playlist.m3u8
 #EXTINF:-1 tvg-id="MoviesAction.sa@SD" tvg-logo="https://i.imgur.com/NIVhISa.png" group-title="أفلام",أفلام حركة
@@ -196,8 +206,6 @@ https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-fm/3f36f7db6086acf058dc51
 https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8
 #EXTINF:-1 tvg-logo="" group-title="جديد",MBC+ دراما
 https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-plus-drama/e37251ec2aac8f6c98f75cd0fa37cd28/index.m3u8
-#EXTINF:-1 tvg-id="Aflam.sa@SD" tvg-logo="https://i.imgur.com/cTLj7Yt.png" group-title="جديد",أفلام تي في المغربية
-https://shd-amg-fast.edgenextcdn.net/tx001/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="جديد",إذاعة جدة
 https://live.kwikmotion.com/sbrksajeddahradiolive/srpksajeddahradio/chunks.m3u8
 #EXTINF:-1 tvg-logo="https://s3.eu-central-1.amazonaws.com/rotana.website/channels/1688402500.webp" group-title="جديد",إل بي سي الدولية
