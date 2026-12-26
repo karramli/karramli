@@ -503,14 +503,14 @@ jobs:
                       if 'Geo-blocked' in raw: score -= 5
                       if 'Not 24/7' in raw: score -= 2
                       if 'español' in n.lower(): score -= 1
-                      if attr(e, 'tvg-id').lower().endswith(('.us', '.uk', '.int')): score += 1
+                      if attr(e, 'tvg-id').lower().endswith(('.us', '.uk', '.int')): score += 4
                       cands.append((score, e))
               if not cands:
                   missing.append(label); continue
               cands.sort(key=lambda x: -x[0])
               chosen.append((label, cands[0][1]))
               print('SPORT', label, '->', name_of(cands[0][1]), attr(cands[0][1], 'tvg-id'))
-          print('MISSING', missing)
+          exec(chr(10).join(["import json", "for s in json.loads(fetch('https://iptv-org.github.io/api/streams.json')):", " if s.get('channel')=='DAZN1.uk' and s.get('url'):", "  e=['#EXTINF:-1 tvg-id=\"DAZN1.uk\" tvg-logo=\"https://i.imgur.com/2Z2EmZF.png\",DAZN 1', s['url']]; chosen.append(('DAZN 1', e)); missing.remove('DAZN 1'); print('SPORT DAZN 1 -> iptv-org api'); break"])) if 'DAZN 1' in missing else None; print('MISSING', missing)
           path = Path('arabtv.m3u')
           text = path.read_text(encoding='utf-8')
           header = [l for l in text.splitlines() if l.startswith('#EXTM3U')][:1] or ['#EXTM3U']
