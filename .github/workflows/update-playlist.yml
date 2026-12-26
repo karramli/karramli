@@ -315,7 +315,7 @@ jobs:
               ('الجزيرة مباشر 10', 'https://i.imgur.com/X80DqVf.png', 'https://live-hls-web-ajm2-fa.thehlive.com/AJM2/index.m3u8'),
               ('إل بي سي الدولية', 'https://s3.eu-central-1.amazonaws.com/rotana.website/channels/1688402500.webp', 'http://185.9.2.18/chid_521/index.m3u8'),
               ('إذاعة جدة', 'https://static.wikia.nocookie.net/logopedia/images/1/13/Jeddah_Radio_2021.svg/revision/latest?cb=20250722181923', 'https://live.kwikmotion.com/sbrksajeddahradiolive/srpksajeddahradio/chunks.m3u8'),
-              ('إذاعة أم بي سي', '', 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-fm/3f36f7db6086acf058dc51681c87f8ad/index.m3u8'),
+              ('إذاعة أم بي سي', 'https://upload.wikimedia.org/wikipedia/commons/0/0a/MBC_FM_Logo.png', 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-fm/3f36f7db6086acf058dc51681c87f8ad/index.m3u8'),
               ('رياضات نسائية', '', 'https://bozztv.com/gusa/gusa-tvswsn/index.m3u8'),
               ('رياضات التنس', '', 'https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8'),
               ('رياضات شبكة الرياضة', '', 'https://sportsgrid-tribal.amagi.tv/playlist.m3u8'),
