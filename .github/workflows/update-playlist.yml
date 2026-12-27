@@ -589,7 +589,7 @@ jobs:
           entries = [e for e in entries if not is_dup(e)]
           overrides = {'MBCAction': ('رياضي', 'https://mbc-lite-strapi-s3-backup.s3.us-east-1.amazonaws.com/svg_mbc_action_33b48024b3.svg'), 'MBCMax': ('أفلام', 'https://mbc-lite-strapi-s3-backup.s3.us-east-1.amazonaws.com/svg_mbc_max_33d6507438.svg'), 'TCMME': ('أفلام', 'https://static.tcm.com/2025-11/legacy-tcm-logo.png')}; new = [[f'#EXTINF:-1 tvg-id="{tid}" tvg-name="{name}"' + (f' tvg-logo="{overrides[tid][1]}"' if tid in overrides else '') + f' group-title="{overrides.get(tid, (chr(1571)+chr(1601)+chr(1604)+chr(1575)+chr(1605),))[0]}",{name}', url] for name, tid, url, _ in channels]
           idx = next((i for i, e in enumerate(entries) if attr(e, 'group-title') == 'أفلام'), len(entries)); entries[idx:idx] = [e for e, c in zip(new, channels) if c[1] != 'MBCAction']; idx = next((i for i, e in enumerate(entries) if attr(e, 'group-title') == 'رياضي'), len(entries)); entries[idx:idx] = [e for e, c in zip(new, channels) if c[1] == 'MBCAction']
-          entries = entries
+          entries = [[re.sub(r'group-title="[^"]*"', 'group-title="ثقافي"', e[0], count=1) if e[0].rsplit(',', 1)[-1].strip() in ('ذكريات', 'ذكريات السعودية') else e[0]] + e[1:] for e in entries]; assert any(attr(e, 'group-title') == 'ثقافي' and e[0].rsplit(',', 1)[-1].strip() == 'ذكريات' for e in entries), 'ذكريات ثقافي'
           out = header + [l for e in entries for l in e]
           path.write_text('\n'.join(out) + '\n', encoding='utf-8')
           for name, tid, url, _ in channels:
