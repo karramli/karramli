@@ -330,7 +330,7 @@ jobs:
           for _name, _logo, _url in _joaesa_channels:
               if _url in _existing_urls:
                   continue
-              _group = 'ثقافي' if _name == 'ذكريات' else 'إيمانيات' if _name in ('القرآن الكريم', 'السنة النبوية') else 'دراما' if _name in ('إم بي سي بلص دراما', 'إم بي سي مصر دراما', 'إل بي سي الدولية') else 'راديو' if _name.startswith('إذاعة') else 'رياضي' if _name.startswith('رياضات') else 'جديد'
+              _group = 'ثقافي' if 'ذكريات' in _name else 'إيمانيات' if _name in ('القرآن الكريم', 'السنة النبوية') else 'دراما' if _name in ('إم بي سي بلص دراما', 'إم بي سي مصر دراما', 'إل بي سي الدولية') else 'راديو' if _name.startswith('إذاعة') else 'رياضي' if _name.startswith('رياضات') else 'جديد'
               if _group == 'جديد' and _name.lower() not in _prev_names and _url not in _prev_urls:
                   _group = 'جديد'
               entries.append([f'#EXTINF:-1 tvg-logo="{_logo}" group-title="{_group}",{_name}' + chr(10), _url + chr(10)])
