@@ -606,3 +606,57 @@ jobs:
           git config user.name "github-actions[bot]"
           git add arabtv.m3u
           if git diff --cached --quiet; then echo "No changes"; else git commit -m "Add movie channels to أفلام" && git push; fi
+
+      - name: Add documentary channels to وثائقي with verified public streams and logos
+        run: |
+          python3 - << 'PY'
+          import re, urllib.request
+          from pathlib import Path
+          WANTED=[('AnimalPlanetEurope.uk','كوكب الحيوان - أوروبا','uk'),('InvestigationDiscoveryEurope.us','تحقيقات مكتشفة - أوروبا','us'),('NationalGeographicWildMiddleEast.uk','ناشنوال جيوغرافيك البراري - الشرق الأوسط','uk'),('CloseUpChina.cn','الصين عن قرب','cn')]
+          def fetch(u):
+           try:
+            req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
+            with urllib.request.urlopen(req,timeout=20) as r: return r.read(300000)
+           except Exception as e: print('FETCH_FAIL',u,e); return b''
+          def parse(text):
+           out,cur=[],None
+           for l in text.splitlines():
+            if l.startswith('#EXTINF'): cur=[l]; out.append(cur)
+            elif cur is not None and l.strip() and not l.startswith('#'): cur.append(l.strip())
+           return [e for e in out if len(e)>1]
+          def attr(e,k):
+           m=re.search(k+r'="([^"]*)"',e[0]); return m.group(1) if m else ''
+          sources={}
+          for cc in {w[2] for w in WANTED}: sources[cc]=parse(fetch(f'https://iptv-org.github.io/iptv/countries/{cc}.m3u').decode('utf-8','ignore'))
+          new=[]; added=set()
+          for tid,name,cc in WANTED:
+           cands=[e for e in sources.get(cc,[]) if attr(e,'tvg-id').split('@')[0]==tid]
+           chosen=None
+           for e in cands:
+            body=fetch(e[-1]); ok=b'#EXTM3U' in body[:200]
+            print('STREAM_CHECK',tid,e[-1],'OK' if ok else 'FAIL',len(body))
+            if ok: chosen=e; break
+           if not chosen: print('NO_WORKING_STREAM',tid,name); continue
+           logo=attr(chosen,'tvg-logo'); print('LOGO',tid,logo)
+           ext=f'#EXTINF:-1 tvg-id="{attr(chosen,"tvg-id")}" tvg-logo="{logo}" group-title="وثائقي",{name}'
+           new.append([ext,chosen[-1]]); added.add(tid.lower())
+          path=Path('arabtv.m3u'); text=path.read_text(encoding='utf-8')
+          header=[l for l in text.splitlines() if l.startswith('#EXTM3U')][:1] or ['#EXTM3U']
+          entries=parse(text)
+          names={w[1] for w in WANTED if w[0].lower() in added}; urls={e[-1] for e in new}
+          entries=[e for e in entries if not (attr(e,'tvg-id').split('@')[0].lower() in added or e[-1] in urls or e[0].split(',',1)[-1].strip() in names)]
+          idx=max([i+1 for i,e in enumerate(entries) if attr(e,'group-title')=='وثائقي'],default=len(entries))
+          entries[idx:idx]=new
+          path.write_text('\n'.join(header+[l for e in entries for l in e])+'\n',encoding='utf-8')
+          for tid,name,cc in WANTED:
+           hits=[e for e in entries if attr(e,'tvg-id').split('@')[0]==tid]
+           print('VERIFY_DOC',tid,name,len(hits),attr(hits[0],'group-title') if hits else '-',attr(hits[0],'tvg-logo') if hits else '-',hits[0][-1] if hits else '-')
+           if tid.lower() in added: assert len(hits)==1 and attr(hits[0],'group-title')=='وثائقي' and hits[0][0].split(',',1)[-1]==name
+          semi=sum(1 for e in entries if ';' in attr(e,'group-title'))
+          print(f'VERIFY total={len(entries)} documentary_added={len(new)}/4 semicolon_groups={semi}')
+          assert semi==0
+          PY
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add arabtv.m3u
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Add documentary channels to وثائقي"; git push; fi
