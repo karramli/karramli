@@ -660,3 +660,67 @@ jobs:
           git config user.name "github-actions[bot]"
           git add arabtv.m3u
           if git diff --cached --quiet; then echo "No changes"; else git commit -m "Add documentary channels to وثائقي"; git push; fi
+
+      - name: Add documentary channels to وثائقي from full iptv-org index, verified streams and logos
+        run: |
+          python3 - << 'PY'
+          import re, urllib.request
+          from pathlib import Path
+          WANTED=[('AnimalPlanetEurope.uk','كوكب الحيوان - أوروبا'),('InvestigationDiscoveryEurope.us','تحقيقات مكتشفة - أوروبا'),('NationalGeographicWildMiddleEast.uk','ناشنوال جيوغرافيك البراري - الشرق الأوسط'),('CloseUpChina.cn','الصين عن قرب')]
+          def fetch(u,limit=300000,headers=None):
+           try:
+            h={'User-Agent':'Mozilla/5.0'}; h.update(headers or {})
+            req=urllib.request.Request(u,headers=h)
+            with urllib.request.urlopen(req,timeout=25) as r: return r.read(limit)
+           except Exception as e: print('FETCH_FAIL',u,e); return b''
+          def parse(text):
+           out,cur=[],None
+           for l in text.splitlines():
+            if l.startswith('#EXTINF'): cur=[l]; out.append(cur)
+            elif cur is not None and l.strip(): cur.append(l.strip())
+           return [e for e in out if any(not x.startswith('#') for x in e[1:])]
+          def attr(e,k):
+           m=re.search(k+r'="([^"]*)"',e[0]); return m.group(1) if m else ''
+          def url_of(e): return [x for x in e[1:] if not x.startswith('#')][-1]
+          src=[]
+          for u in ['https://iptv-org.github.io/iptv/categories/documentary.m3u','https://iptv-org.github.io/iptv/index.m3u']:
+           data=fetch(u,60000000); print('SOURCE',u,len(data)); src+=parse(data.decode('utf-8','ignore'))
+          new=[]; added=set()
+          for tid,name in WANTED:
+           cands=[e for e in src if attr(e,'tvg-id').split('@')[0]==tid]
+           seen=set(); cands=[e for e in cands if not (url_of(e) in seen or seen.add(url_of(e)))]
+           print('CANDIDATES',tid,len(cands),[url_of(e) for e in cands])
+           chosen=None
+           for e in cands:
+            hdrs={}
+            for x in e[1:]:
+             if 'http-referrer=' in x: hdrs['Referer']=x.split('http-referrer=',1)[1]
+             if 'http-user-agent=' in x: hdrs['User-Agent']=x.split('http-user-agent=',1)[1]
+            body=fetch(url_of(e),300000,hdrs); ok=b'#EXTM3U' in body[:500]
+            print('STREAM_CHECK',tid,url_of(e),'OK' if ok else 'FAIL',len(body))
+            if ok: chosen=e; break
+           if not chosen: print('NO_WORKING_STREAM',tid,name); continue
+           logo=attr(chosen,'tvg-logo'); print('LOGO',tid,logo)
+           ext=f'#EXTINF:-1 tvg-id="{attr(chosen,"tvg-id")}" tvg-logo="{logo}" group-title="وثائقي",{name}'
+           opts=[x for x in chosen[1:] if x.startswith('#')]
+           new.append([ext]+opts+[url_of(chosen)]); added.add(tid.lower())
+          path=Path('arabtv.m3u'); text=path.read_text(encoding='utf-8')
+          header=[l for l in text.splitlines() if l.startswith('#EXTM3U')][:1] or ['#EXTM3U']
+          entries=parse(text)
+          names={n for t,n in WANTED if t.lower() in added}; urls={url_of(e) for e in new}
+          entries=[e for e in entries if not (attr(e,'tvg-id').split('@')[0].lower() in added or url_of(e) in urls or e[0].split(',',1)[-1].strip() in names)]
+          idx=max([i+1 for i,e in enumerate(entries) if attr(e,'group-title')=='وثائقي'],default=len(entries))
+          entries[idx:idx]=new
+          path.write_text('\n'.join(header+[l for e in entries for l in e])+'\n',encoding='utf-8')
+          for tid,name in WANTED:
+           hits=[e for e in entries if attr(e,'tvg-id').split('@')[0]==tid]
+           print('VERIFY_DOC',tid,name,len(hits),attr(hits[0],'group-title') if hits else '-',attr(hits[0],'tvg-logo') if hits else '-',url_of(hits[0]) if hits else '-')
+           if tid.lower() in added: assert len(hits)==1 and attr(hits[0],'group-title')=='وثائقي' and hits[0][0].split(',',1)[-1]==name
+          semi=sum(1 for e in entries if ';' in attr(e,'group-title'))
+          print(f'VERIFY total={len(entries)} documentary_added={len(new)}/4 semicolon_groups={semi}')
+          assert semi==0
+          PY
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add arabtv.m3u
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Add documentary channels to وثائقي"; git push; fi
