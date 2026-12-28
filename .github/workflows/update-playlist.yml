@@ -724,4 +724,3 @@ jobs:
           git config user.name "github-actions[bot]"
           git add arabtv.m3u
           if git diff --cached --quiet; then echo "No changes"; else git commit -m "Add documentary channels to وثائقي"; git push; fi
-      - name: Replace dead omxx streams (verified public only)
