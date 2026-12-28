@@ -21,7 +21,7 @@ jobs:
           #EXTINF:-1 tvg-id="SkyNewsArabia.ae" tvg-logo="https://www.skynewsarabia.com/asset/1643203816/20.3.0/assets/img/sna_logo/header_logo_color.svg" group-title="News",Sky News Arabia (1080p)
           https://live-stream.skynewsarabia.com/c-horizontal-channel/horizontal-stream/index.m3u8
           EOF
-          echo 'Preserve previous + last-good 76100ab snapshot: upstream dropped Al Mamlaka/beIN/OSN; Filter dedupes'; grep -v '^#EXTM3U' previous-arabtv.m3u >> arabtv.m3u || true; curl -fsSL https://raw.githubusercontent.com/karramli/karramli/76100ab/arabtv.m3u | grep -v '^#EXTM3U' >> arabtv.m3u || true; grep -c '^#EXTINF' arabtv.m3u || true
+          echo 'Preserve previous + last-good 76100ab snapshot: upstream dropped Al Mamlaka/beIN/OSN; Filter dedupes'; curl -fsSL https://raw.githubusercontent.com/karramli/karramli/76100ab/arabtv.m3u > snapshot-arabtv.m3u || true; cat snapshot-arabtv.m3u >> previous-arabtv.m3u || true; grep -v '^#EXTM3U' snapshot-arabtv.m3u >> arabtv.m3u || true; grep -v '^#EXTM3U' previous-arabtv.m3u >> arabtv.m3u || true; grep -c '^#EXTINF' arabtv.m3u || true
       - name: Filter channels and remap groups
         run: |
           python3 - <<'PY'
@@ -147,7 +147,7 @@ jobs:
                   base_name = entry[0].rsplit(',', 1)[-1].lower().split('(')[0].split('[')[0]
                   base_name = ' '.join(''.join(ch if ch.isalnum() else ' ' for ch in base_name).split())
                   stream_url = entry[-1].strip() if not entry[-1].startswith('#') else ''
-                  key = (base_name, stream_url)
+                  key = (stream_url,)
                   if key not in seen:
                       seen[key] = len(deduped)
                       deduped.append(entry)
