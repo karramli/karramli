@@ -1,0 +1,22 @@
+name: Replace dead omxx streams
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_run:
+    workflows: ["Update playlist"]
+    types: [completed]
+permissions:
+  contents: write
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace dead omxx streams (verified public only)
+        run: |
+          python3 replace_omxx.py
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add arabtv.m3u
+          if git diff --cached --quiet; then echo "No omxx replacements"; else git commit -m "Replace dead omxx streams with verified public alternatives" && git push; fi
