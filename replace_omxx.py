@@ -43,7 +43,7 @@ def iptv_org_qa():
 
 def almamlaka_official():
     urls = []
-    for page in ('https://almamlakatv.com/live-video', 'https://almamlakatv.com/'):
+    for page in ('https://almamlakatv.com/ar/live', 'https://almamlakatv.com/'):
         try:
             _, html = fetch(page, 'https://almamlakatv.com/')
             urls += re.findall(r'https?://[^"\'\\ ]+\.m3u8[^"\'\\ ]*', html.replace('\\/', '/'))
