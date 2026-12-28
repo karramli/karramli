@@ -724,3 +724,26 @@ jobs:
           git config user.name "github-actions[bot]"
           git add arabtv.m3u
           if git diff --cached --quiet; then echo "No changes"; else git commit -m "Add documentary channels to وثائقي"; git push; fi
+
+      - name: Rename beIN series and movies channels exactly
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          renames = {'بي إن 1 مسلسلات': 'بي إن مسلسلات 1', 'بي إن 2 مسلسلات': 'بي إن مسلسلات 2', 'بي إن 1 أفلام الرئيسية': 'بي إن أفلام النخبة', 'بي إن 2 أفلام حركة': 'بي إن أفلام حركة', 'بي إن 3 أفلام دراما': 'بي إن أفلام دراما', 'بي إن 4 أفلام أسرة': 'بي إن أفلام أسرة'}
+          path = Path('arabtv.m3u')
+          out = []
+          for line in path.read_text(encoding='utf-8').splitlines():
+              if line.startswith('#EXTINF') and ',' in line:
+                  head, name = line.rsplit(',', 1)
+                  line = head + ',' + renames.get(name.strip(), name.strip())
+              out.append(line)
+          path.write_text('\n'.join(out) + '\n', encoding='utf-8')
+          names = [line.rsplit(',', 1)[-1].strip() for line in out if line.startswith('#EXTINF')]
+          for old, new in renames.items():
+              print('RENAME_VERIFY', old, '->', new, 'new=', names.count(new), 'old=', names.count(old))
+              assert names.count(old) == 0, old
+          PY
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add arabtv.m3u
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Rename beIN series and movies channels" && git push; fi
