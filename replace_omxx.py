@@ -88,7 +88,7 @@ while i < len(lines):
         while j < len(lines) and lines[j].startswith('#'): j += 1
         url = lines[j].strip() if j < len(lines) else ''
         name = line.rsplit(',', 1)[-1].strip()
-        if 'omxx' in url and SCOPE.search(line + ' ' + url):
+        if ('omxx' in url or ('brightcove' in url and 'almamlaka' in line.lower())) and SCOPE.search(line + ' ' + url):  # also refresh AlMamlaka Brightcove token
             hay = re.sub(r'[^a-z0-9]', '', (line + url).lower())
             hit = None
             for key, (urls, ref) in CANDIDATES.items():
