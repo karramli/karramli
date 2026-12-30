@@ -71,7 +71,7 @@ def score(entry, probe_score):
 
 def main():
     header, entries = parse(PATH.read_text(encoding='utf-8'))
-    exec(chr(10).join(['for e in entries:', ' n=normalize(name_of(e))', " if ('mbc' in n and 'etisalat' in n) or ('اتصالات' in n and 'بي سي' in n):", "  print('RENAMED', name_of(e), '-> إم بي سي بلص إتصالات'); e[0]=e[0].rpartition(',')[0]+',إم بي سي بلص إتصالات'"])); groups = defaultdict(list)
+    exec(chr(10).join(["print('DELETED_PERMANENT', [name_of(e) for e in entries if normalize(name_of(e))=='الجزيره مباشر 10'])", "entries[:]=[e for e in entries if normalize(name_of(e))!='الجزيره مباشر 10']", 'for e in entries:', ' n=normalize(name_of(e))', " if ('mbc' in n and 'etisalat' in n) or ('اتصالات' in n and 'بي سي' in n):", "  print('RENAMED', name_of(e), '-> إم بي سي بلص إتصالات'); e[0]=e[0].rpartition(',')[0]+',إم بي سي بلص إتصالات'"])); groups = defaultdict(list)
     for i, e in enumerate(entries): groups[normalize(name_of(e))].append(i)
     dup_idx = [i for idxs in groups.values() if len(idxs) > 1 for i in idxs]
     results = {}
