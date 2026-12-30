@@ -1,0 +1,27 @@
+name: Verify streams hourly
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: playlist
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hide non-broadcasting channels (master list kept)
+        run: |
+          python3 verify_streams.py
+          echo "published: $(grep -c '^#EXTINF' arabtv.m3u) master: $(grep -c '^#EXTINF' master.m3u)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add arabtv.m3u master.m3u
+          if git diff --cached --quiet; then echo "No visibility changes"; else git commit -m "Hourly stream verification: hide non-broadcasting channels" && git push; fi
