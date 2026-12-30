@@ -16,7 +16,7 @@ CHAR_MAP = str.maketrans({'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ة': 'ه', 'ى': 
 DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '01234567890123456789')
 
 def normalize(name):
-    n = unicodedata.normalize('NFKD', name)
+    name = name.replace('عمّان', 'amman-tv').replace('عُمان', 'oman-tv'); name = 'amman-tv' if name.strip() == 'عمان' else name; n = unicodedata.normalize('NFKD', name)
     n = ''.join(c for c in n if not unicodedata.combining(c))  # strip diacritics (عمّان/عُمان)
     n = n.translate(CHAR_MAP).translate(DIGITS).lower()
     n = re.sub(r'\s*[\(\[][^\(\)\[\]]*[\)\]]\s*$', '', n)  # quality/status suffix
