@@ -18,7 +18,7 @@ DELETED_PERMANENT = {
     'الكويت الرياضية', 'الكويت الرياضية بلص', 'رياضات تقليدية',
     'رياضات عامة', 'رياضات منوعة', 'رياضات نسائية', 'MUTV',
     'Eurosport 1', 'Eurosport 2', 'Premier Sports 1',
-    'CBS Sports Golazo Network',
+    'CBS Sports Golazo Network', 'الكويت الرياضية بلس',
 }
 CHAR_MAP = str.maketrans({'أ':'ا','إ':'ا','آ':'ا','ة':'ه','ى':'ي','ؤ':'و','ئ':'ي','ـ':''})
 DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹','01234567890123456789')
