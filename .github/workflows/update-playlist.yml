@@ -750,7 +750,7 @@ jobs:
 
       - name: Dedupe by normalized display name (keep best/working, rename MBC+ etisalat, delete الجزيرة مباشر 10)
         run: |
-          python3 dedupe_channels.py arabtv.m3u
+          python3 dedupe_channels.py arabtv.m3u && cp arabtv.m3u master.m3u && python3 verify_streams.py && git add master.m3u
           grep -c '^#EXTINF' arabtv.m3u
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
