@@ -747,3 +747,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git add arabtv.m3u
           if git diff --cached --quiet; then echo "No changes"; else git commit -m "Rename beIN series and movies channels" && git push; fi
+
+      - name: Dedupe by normalized display name (keep best/working, rename MBC+ etisalat, delete الجزيرة مباشر 10)
+        run: |
+          python3 dedupe_channels.py arabtv.m3u
+          grep -c '^#EXTINF' arabtv.m3u
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add arabtv.m3u
+          if git diff --cached --quiet; then echo "No duplicate changes"; else git commit -m "Dedupe channels by normalized name, keep best/working stream" && git push; fi
