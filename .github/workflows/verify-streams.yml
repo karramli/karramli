@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Hide non-broadcasting channels (master list kept)
         run: |
+          python3 dedupe_channels.py master.m3u
           python3 verify_streams.py
           echo "published: $(grep -c '^#EXTINF' arabtv.m3u) master: $(grep -c '^#EXTINF' master.m3u)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
