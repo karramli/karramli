@@ -12,15 +12,23 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 PATH = Path(sys.argv[1] if len(sys.argv) > 1 else 'arabtv.m3u')
-CHAR_MAP = str.maketrans({'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ة': 'ه', 'ى': 'ي', 'ؤ': 'و', 'ئ': 'ي', 'ـ': ''})
-DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '01234567890123456789')
+# Exact display names deleted permanently (similar channels are kept).
+DELETED_PERMANENT = {
+    'البحرين الرياضية 2', 'إن آر تي سبورت', 'الشارقة الرياضية',
+    'الكويت الرياضية', 'الكويت الرياضية بلص', 'رياضات تقليدية',
+    'رياضات عامة', 'رياضات منوعة', 'رياضات نسائية', 'MUTV',
+    'Eurosport 1', 'Eurosport 2', 'Premier Sports 1',
+    'CBS Sports Golazo Network',
+}
+CHAR_MAP = str.maketrans({'أ':'ا','إ':'ا','آ':'ا','ة':'ه','ى':'ي','ؤ':'و','ئ':'ي','ـ':''})
+DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹','01234567890123456789')
 
 def normalize(name):
-    name = name.replace('عمّان', 'amman-tv').replace('عُمان', 'oman-tv'); name = 'amman-tv' if name.strip() == 'عمان' else name; n = unicodedata.normalize('NFKD', name)
+    name = name.replace('عمّان','amman-tv').replace('عُمان','oman-tv'); name = 'amman-tv' if name.strip() == 'عمان' else name; n = unicodedata.normalize('NFKD', name)
     n = ''.join(c for c in n if not unicodedata.combining(c))  # strip diacritics (عمّان/عُمان)
     n = n.translate(CHAR_MAP).translate(DIGITS).lower()
-    n = re.sub(r'\s*[\(\[][^\(\)\[\]]*[\)\]]\s*$', '', n)  # quality/status suffix
-    n = re.sub(r'\b(1080p|720p|576p|480p|360p|hd|sd|fhd|4k)\b', ' ', n)
+    n = re.sub(r'\s*[\(\[][^\(\)\[\]]*[\)\]]\s*$','', n)  # quality/status suffix
+    n = re.sub(r'\b(1080p|720p|576p|480p|360p|hd|sd|fhd|4k)\b',' ', n)
     return ' '.join(''.join(c if c.isalnum() else ' ' for c in n).split())
 
 def parse(text):
@@ -42,7 +50,7 @@ def probe(entry):
     for line in entry[1:]:
         if line.startswith('#EXTVLCOPT:'):
             k, _, v = line[11:].partition('='); opts[k.strip().lower()] = v.strip()
-    headers = {'User-Agent': opts.get('http-user-agent', 'Mozilla/5.0')}
+    headers = {'User-Agent': opts.get('http-user-agent','Mozilla/5.0')}
     if opts.get('http-referrer'): headers['Referer'] = opts['http-referrer']
     safe = urllib.parse.quote(url, safe=":/?&=#%+@!*'()+,;[]-._~")
     ctx = ssl._create_unverified_context()
@@ -50,9 +58,9 @@ def probe(entry):
         req = urllib.request.Request(safe, headers=headers)
         with urllib.request.urlopen(req, timeout=10, context=ctx) as r:
             ctype = (r.headers.get('Content-Type') or '').lower(); body = r.read(1024)
-        if r.status == 200 and (b'#EXTM3U' in body[:512] or any(t in ctype for t in ('mpegurl', 'video', 'audio', 'dash', 'octet-stream'))):
-            return 100, 'working'
-        return 20, f'http-{r.status}'
+            if r.status == 200 and (b'#EXTM3U' in body[:512] or any(t in ctype for t in ('mpegurl','video','audio','dash','octet'))):
+                return 100, 'working'
+            return 20, f'http-{r.status}'
     except urllib.error.HTTPError as ex:
         return (40, 'forbidden/geo') if ex.code == 403 else (5, f'http-{ex.code}')
     except Exception as ex:
@@ -60,43 +68,59 @@ def probe(entry):
 
 def score(entry, probe_score):
     head, url = entry[0], url_of(entry)
-    s = probe_score
-    s += 5 if url.startswith('https://') else 0
-    s += 3 if re.search(r'tvg-logo="[^"]+"', head) else 0
-    s += 2 if re.search(r'tvg-id="[^"]+"', head) else 0
-    s += 2 if any('http-referrer' in x for x in entry) else 0
-    s += 4 if '1080' in head else 2 if '720' in head else 0
-    s -= 3 if 'omxx' in url else 0
-    return s
+    res = max([int(x) for x in re.findall(r'(\d{3,4})p', head.lower())] or [0])
+    return (probe_score, url.lower().startswith('https://'), 'tvg-logo="http' in head,
+            bool(re.search(r'tvg-id="[^"]+"', head)),
+            any(x.startswith('#EXTVLCOPT:http-referrer') for x in entry), res)
 
 def main():
-    header, entries = parse(PATH.read_text(encoding='utf-8'))
-    exec(chr(10).join(["print('DELETED_PERMANENT', [name_of(e) for e in entries if normalize(name_of(e))=='الجزيره مباشر 10'])", "entries[:]=[e for e in entries if normalize(name_of(e))!='الجزيره مباشر 10']", 'for e in entries:', ' n=normalize(name_of(e))', " if ('mbc' in n and 'etisalat' in n) or ('اتصالات' in n and 'بي سي' in n):", "  print('RENAMED', name_of(e), '-> إم بي سي بلص إتصالات'); e[0]=e[0].rpartition(',')[0]+',إم بي سي بلص إتصالات'"])); groups = defaultdict(list)
+    header, entries = parse(PATH.read_text(encoding='utf-8', errors='replace'))
+    deleted = [e for e in entries if name_of(e) in DELETED_PERMANENT or normalize(name_of(e)) == normalize('الجزيرة مباشر 10')]
+    if deleted: print('DELETED_PERMANENT:', len(deleted), [name_of(e) for e in deleted])
+    deleted_ids = {id(e) for e in deleted}
+    entries = [e for e in entries if id(e) not in deleted_ids]
+    groups = defaultdict(list)
     for i, e in enumerate(entries): groups[normalize(name_of(e))].append(i)
-    dup_idx = [i for idxs in groups.values() if len(idxs) > 1 for i in idxs]
+    dup_groups = {k: v for k, v in groups.items() if len(v) > 1}
+    print(f'{PATH}: {len(entries)} entries, {len(dup_groups)} duplicate names')
+    probe_idx = [i for v in dup_groups.values() for i in v]
     results = {}
-    if dup_idx:
-        with ThreadPoolExecutor(max_workers=30) as pool:
-            for i, res in zip(dup_idx, pool.map(probe, [entries[i] for i in dup_idx])):
+    if probe_idx:
+        with ThreadPoolExecutor(max_workers=24) as ex:
+            for i, res in zip(probe_idx, ex.map(lambda i: probe(entries[i]), probe_idx)):
                 results[i] = res
-    kept, removed = [], []
+    kept_idx, removed = set(), []
     for key, idxs in groups.items():
         if len(idxs) == 1:
-            kept.append((idxs[0], entries[idxs[0]])); continue
+            kept_idx.add(idxs[0]); continue
         best = max(idxs, key=lambda i: (score(entries[i], results[i][0]), -i))
-        kept.append((idxs[0], entries[best]))  # best entry at first occurrence position
+        kept_idx.add(best)
         for i in idxs:
             if i != best:
                 removed.append((name_of(entries[i]), url_of(entries[i]), results[i][1],
                                 name_of(entries[best]), url_of(entries[best]), results[best][1]))
-    kept_entries = [e for _, e in sorted(kept)]
-    PATH.write_text('\n'.join(header + [l for e in kept_entries for l in e]) + '\n', encoding='utf-8')
-    for name, url, status, kname, kurl, kstatus in removed:
-        print(f'DUPLICATE_REMOVED {name} [{status}] {url} | KEPT {kname} [{kstatus}] {kurl}')
-    counts = Counter(normalize(name_of(e)) for e in kept_entries)
-    dups = {n: c for n, c in counts.items() if c > 1}
-    print(f'DEDUPE before={len(entries)} after={len(kept_entries)} removed={len(removed)} duplicate_names_remaining={len(dups)}')
-    assert not dups, f'duplicate names remain: {dups}'
+    for name, url, why, kname, kurl, kwhy in sorted(removed):
+        print(f'REMOVED {name!r} [{why}] {url}  (kept {kname!r} [{kwhy}] {kurl})')
+    kept_entries = [entries[i] for i in sorted(kept_idx)]
+    # Re-sort the sports category top-to-bottom alphabetically; other categories keep their order.
+    def group_of(e):
+        m = re.search(r'group-title="([^"]*)"', e[0]); return m.group(1) if m else ''
+    categories = []
+    for e in kept_entries:
+        if group_of(e) not in categories: categories.append(group_of(e))
+    sorted_entries = []
+    for cat in categories:
+        items = [e for e in kept_entries if group_of(e) == cat]
+        if cat == 'رياضي': items.sort(key=lambda e: name_of(e).casefold())
+        sorted_entries.extend(items)
+    kept_entries = sorted_entries
+    names = [normalize(name_of(e)) for e in kept_entries]
+    dups = [n for n, c in Counter(names).items() if c > 1]
+    assert not dups, f'duplicates remain: {dups}'
+    assert not [name_of(e) for e in kept_entries if name_of(e) in DELETED_PERMANENT], 'deleted-permanent channel remains'
+    out = (header or ['#EXTM3U']) + [line for e in kept_entries for line in e]
+    PATH.write_text('\n'.join(out) + '\n', encoding='utf-8')
+    print(f'wrote {len(kept_entries)} entries to {PATH} (removed {len(removed)} duplicates, {len(deleted)} deleted-permanent)')
 
 if __name__ == '__main__':
     main()
