@@ -490,7 +490,7 @@ jobs:
               ('Premier Sports 1', 'Premier Sports 1'),
               ('Real Madrid TV', 'Real Madrid TV'),
           ]
-          src_entries = parse(src)
+          display_renames = {'beIN Sports XTRA': 'بي إن سبورتس إكسترا', 'FIFA+': 'فيفا بلس', 'Fox Sports 1': 'فوكس الرياضية 1', 'NBA TV': 'إن بي إي الرياضية', 'Eurovision Sport': 'يوروفيجين الرياضية', 'FUEL TV': 'فيول الرياضية', 'ESPN 2': 'إي إس بي إن 2', 'Real Madrid TV': 'ريال مدريد', 'Red Bull TV': 'ريد بولل الرياضية'}; src_entries = parse(src)
           chosen, missing = [], []
           for label, pat in wanted:
               cands = []
@@ -522,10 +522,10 @@ jobs:
                   return 'group-title="' + g + '"'
               e[0] = re.sub(r'group-title="([^"]*)"', repl, e[0], count=1)
           chosen_ids = {attr(e, 'tvg-id').split('@')[0].lower() for _, e in chosen if attr(e, 'tvg-id')}
-          chosen_urls = {e[-1] for _, e in chosen}
+          chosen_urls = {e[-1] for _, e in chosen}; renamed_names = {display_renames[l] for l, _ in chosen if l in display_renames}
           def is_wanted(e):
               n = clean(name_of(e))
-              return attr(e, 'tvg-id').split('@')[0].lower() in chosen_ids or e[-1] in chosen_urls or any(re.fullmatch(p, n, re.I) for _, p in wanted)
+              return n in renamed_names or attr(e, 'tvg-id').split('@')[0].lower() in chosen_ids or e[-1] in chosen_urls or any(re.fullmatch(p, n, re.I) for _, p in wanted)
           entries = [e for e in entries if not is_wanted(e)]
           new = []
           for label, e in chosen:
@@ -533,11 +533,11 @@ jobs:
               inf = '#EXTINF:-1'
               if tid: inf += ' tvg-id="' + tid + '"'
               if logo: inf += ' tvg-logo="' + logo + '"'
-              inf += ' group-title="رياضي",' + n
+              inf += ' group-title="رياضي",' + display_renames.get(label, n)
               opts = [l for l in e[1:-1] if l.startswith('#EXTVLCOPT')]
               new.append([inf] + opts + [e[-1]])
           idx = max([i for i, e in enumerate(entries) if 'group-title="رياضي"' in e[0]], default=len(entries) - 1)
-          entries[idx+1:idx+1] = new
+          entries[idx+1:idx+1] = new; _names = [name_of(e) for e in entries]; assert all(_names.count(display_renames[l]) == 1 and l not in _names for l, _ in chosen if l in display_renames), 'rename verify failed'; print('RENAME_VERIFY', [(l, display_renames[l]) for l, _ in chosen if l in display_renames])
           out = header + [l for e in entries for l in e]
           path.write_text('\n'.join(out) + '\n', encoding='utf-8')
           semi = sum(1 for e in entries if ';' in attr(e, 'group-title'))
