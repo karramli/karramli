@@ -146,5 +146,60 @@ def apply_permanent(entries):
         if name in GROUP_OVERRIDES:
             e[0] = re.sub(r'group-title="[^"]*"', 'group-title="' + GROUP_OVERRIDES[name] + '"', e[0], count=1)
 
+# Permanent naming rule: بلص -> بلس in every display name (user request).
+# Permanent logo override: MBC Masr (tvg-id MBCMasr.eg) official MBC logo;
+# the iptv-org/imgur logo did not render. Rotana stream overrides stay empty
+# until a legitimate working replacement is verified live (see probe log).
+LOGO_OVERRIDES = {'MBCMasr.eg': 'https://mbc-lite-strapi-s3-backup.s3.us-east-1.amazonaws.com/svg_mbc_egypt_9f7d59dcbe.svg'}
+STREAM_OVERRIDES = {}
+_PROBED = False
+def _probe_url(label, url, referer=None, depth=0):
+    headers = {'User-Agent': 'Mozilla/5.0'}
+    if referer: headers['Referer'] = referer
+    try:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=15, context=ssl._create_unverified_context()) as r:
+            body = r.read(262144); text = body.decode('utf-8', 'replace')
+            lines = [x.strip() for x in text.splitlines() if x.strip() and not x.startswith('#')]
+            print(f'PROBE {label} status={r.status} type={r.headers.get("Content-Type")} bytes={len(body)} extm3u={"#EXTM3U" in text} media_lines={len(lines)} first={lines[0][:160] if lines else ""}')
+            if depth < 2 and '#EXTM3U' in text and lines:
+                _probe_url(label + '/next', urllib.parse.urljoin(url, lines[0]), referer, depth + 1)
+    except Exception as ex:
+        code = getattr(ex, 'code', None)
+        print(f'PROBE {label} FAILED status={code} error={type(ex).__name__}: {ex}')
+def _probe_channels(entries):
+    global _PROBED
+    if _PROBED: return
+    _PROBED = True
+    for e in entries:
+        if name_of(e) in ('روتانا دراما', 'روتانا كوميدي'):
+            _probe_url(name_of(e) + ' no-referer', url_of(e))
+            _probe_url(name_of(e) + ' referer-rotana.net', url_of(e), 'https://www.rotana.net/')
+    _probe_url('MBCMasr old imgur logo', 'https://i.imgur.com/o2elx0u.png')
+    _probe_url('MBCMasr official logo', LOGO_OVERRIDES['MBCMasr.eg'])
+_apply_permanent_base = apply_permanent
+def apply_permanent(entries):
+    _apply_permanent_base(entries)
+    for e in entries:
+        head, sep, name = e[0].rpartition(',')
+        if 'بلص' in name:
+            e[0] = head + sep + name.replace('بلص', 'بلس')
+            print(f'RENAMED بلص->بلس: {name.strip()} -> {name_of(e)}')
+        m = re.search(r'tvg-id="([^"]*)"', e[0])
+        logo = LOGO_OVERRIDES.get(m.group(1) if m else '')
+        if logo:
+            if 'tvg-logo="' in e[0]:
+                e[0] = re.sub(r'tvg-logo="[^"]*"', 'tvg-logo="' + logo + '"', e[0], count=1)
+            else:
+                e[0] = e[0].replace('#EXTINF:-1', '#EXTINF:-1 tvg-logo="' + logo + '"', 1)
+            print(f'LOGO OVERRIDE {name_of(e)} -> {logo}')
+        new_url = STREAM_OVERRIDES.get(name_of(e))
+        if new_url:
+            for i in range(len(e) - 1, 0, -1):
+                if not e[i].startswith('#'):
+                    print(f'STREAM OVERRIDE {name_of(e)}: {e[i]} -> {new_url}')
+                    e[i] = new_url; break
+    _probe_channels(entries)
+
 if __name__ == '__main__':
     main()
