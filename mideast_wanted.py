@@ -39,7 +39,7 @@ def _add_one(entries, by_name, by_norm, name_of, attr, intended_group, src_name,
     if len(cands) > 1:
         print(f'MIDEAST_WANTED duplicate source name x{len(cands)}, using first: {src_name}')
     clean = _clean(src_name)
-    group = CURRENT_GROUP or intended_group
+    group = CURRENT_GROUP or intended_group; clean = _display(clean, group)
     extinf = re.sub(r'\s*tvg-name="[^"]*"', '', cands[0][0])
     if 'group-title="' in extinf:
         extinf = re.sub(r'group-title="[^"]*"', 'group-title="' + group + '"', extinf, count=1)
@@ -48,7 +48,7 @@ def _add_one(entries, by_name, by_norm, name_of, attr, intended_group, src_name,
         extinf = extinf.rpartition(',')[0] + ' group-title="' + group + '",' + clean
     new_entry = [extinf] + list(cands[0][1:])
     src_tvg = attr(extinf, 'tvg-id')
-    wanted_names = {clean.lower(), src_name.lower()}
+    wanted_names = {clean.lower(), _unnumbered(clean).lower(), src_name.lower()}
     match = [i for i, e in enumerate(entries)
              if (src_tvg and attr(e[0], 'tvg-id') == src_tvg)
              or name_of(e).strip().lower() in wanted_names]
@@ -60,6 +60,70 @@ def _add_one(entries, by_name, by_norm, name_of, attr, intended_group, src_name,
     else:
         entries.append(new_entry)
         added.append(clean)
+
+
+# Display numbering while the 79 channels sit under CURRENT_GROUP:
+# position in NEW_ORDER is the displayed number ('1. Bloomberg TV +').
+# The number is display-only; the intended Arabic category in
+# MIDEAST_WANTED above is unchanged, and setting CURRENT_GROUP to None
+# (moving each channel to its category) removes the number.
+NEW_ORDER = [
+    'Bloomberg TV +', 'Bloomberg TV EMEA Live Event', 'CNBC Europe',
+    'NHK World-Japan HD', 'CGTN Documentary', 'CNA Originals',
+    'Love The Planet', 'wedotv Big Stories', 'Al Arabiya Programs',
+    'Discovery Channel Middle East & Africa', 'MBC 1 Egypt', 'MBC Masr 2',
+    'Mahabad TV', 'Now 14', 'Palestinetv', 'Radio Albalad TV',
+    'Wedotv Amor', 'Arirang TV', 'Disney Channel EMEA', 'FOMO',
+    'JimJam MEA', 'Junior', 'Logi', 'Minika Cocuk', 'Minika Go',
+    'Nick Jr. Arabia', 'Nickelodeon Arabia', 'Nicktoons Arabia', 'Pele',
+    'Pooya TV', 'Pooya TV Plus', 'Yalduti', 'Yalduti Songs', 'Yoyo',
+    'ZooMoo', 'Beautyz', 'Superyacht TV', 'SL 1', 'SL 2', 'Med Muzik',
+    'Music IL', 'Now 90s00s', 'Qwest TV', 'RJTV', 'T2 TV', 'A News',
+    'Alalam News Channel Syria', 'News of the World', 'NewsWorld',
+    'Rudaw TV', 'Sky News Arabia Vertical', 'WION',
+    'FreeTV Series Global', 'Persiana Series', 'Savri Maranan',
+    'Viva Telenovelas', '5Gold', '5Live', '5Max', '5Plus', '5Sport',
+    '5Sport 4K', '5Stars', 'FIFA+ Women', 'Glory Kickboxing Poland',
+    'One 2', 'Persiana Fight', 'RACER International', 'Racer Network',
+    'Racer Select', 'Tivibu Spor', 'Varzesh TV', 'W-Sport',
+    'Arutz HaTeva', 'Bric ve Satranc TV', 'Channel 16',
+    'Economy Channel', 'One Doco', 'One Edge',
+]
+_NEW_NUM = {name: i + 1 for i, name in enumerate(NEW_ORDER)}
+_NUM_PREFIX = re.compile(r'^\d+\.\s+')
+
+
+def _unnumbered(name):
+    # Strip our display number, but only for the 79 numbered channels, so
+    # numbered and unnumbered copies are recognised as the same channel.
+    stripped = _NUM_PREFIX.sub('', name.strip())
+    return stripped if stripped in _NEW_NUM else name.strip()
+
+
+def _display(clean, group):
+    if group == CURRENT_GROUP and clean in _NEW_NUM:
+        return f'{_NEW_NUM[clean]}. {clean}'
+    return clean
+
+
+def _renumber_existing(entries, name_of):
+    # (Re)apply numbering to entries already under CURRENT_GROUP and sort
+    # that category by number, keeping its slots in the overall list.
+    # Also used when the upstream fetch fails, so numbering never lapses.
+    if not CURRENT_GROUP:
+        return
+    def group_of(entry):
+        m = re.search(r'group-title="([^"]*)"', entry[0])
+        return m.group(1) if m else ''
+    for e in entries:
+        clean = _unnumbered(name_of(e))
+        if group_of(e) == CURRENT_GROUP and clean in _NEW_NUM:
+            e[0] = e[0].rpartition(',')[0] + ',' + _display(clean, CURRENT_GROUP)
+    positions = [i for i, e in enumerate(entries) if group_of(e) == CURRENT_GROUP]
+    ordered = sorted((entries[i] for i in positions),
+                     key=lambda e: _NEW_NUM.get(_unnumbered(name_of(e)), len(NEW_ORDER) + 1))
+    for i, e in zip(positions, ordered):
+        entries[i] = e
 
 
 def _norm_key(name):
@@ -87,9 +151,9 @@ def install(ns):
     def normalize(name):
         # Keep 5Sport and 5Sport 4K distinct: base normalize strips the
         # 4K token and would merge these two wanted channels into one.
-        if name.strip().lower() == '5sport 4k':
+        if _unnumbered(name).strip().lower() == '5sport 4k':
             return '5sport 4k'
-        return base_normalize(name)
+        return base_normalize(_unnumbered(name))
 
     def apply_permanent(entries):
         base_apply(entries)
@@ -98,7 +162,7 @@ def install(ns):
             with urllib.request.urlopen(req, timeout=30) as resp:
                 text = resp.read().decode('utf-8', 'replace')
         except Exception as ex:
-            print(f'MIDEAST_WANTED fetch failed, keeping existing: {type(ex).__name__}: {ex}')
+            print(f'MIDEAST_WANTED fetch failed, keeping existing: {type(ex).__name__}: {ex}'); _renumber_existing(entries, name_of)
             return entries
         _, src_entries = parse(text)
         by_name = {}
@@ -108,7 +172,7 @@ def install(ns):
         for intended_group, names in MIDEAST_WANTED.items():
             for src_name in names:
                 _add_one(entries, by_name, by_norm, name_of, attr, intended_group, src_name, added, already, missing)
-        print(f'MIDEAST_WANTED group={CURRENT_GROUP} added={len(added)} already={len(already)} missing={len(missing)}')
+        _renumber_existing(entries, name_of); print(f'MIDEAST_WANTED group={CURRENT_GROUP} added={len(added)} already={len(already)} missing={len(missing)}')
         print('MIDEAST_WANTED added: ' + ' | '.join(added))
         print('MIDEAST_WANTED already: ' + ' | '.join(already))
         print('MIDEAST_WANTED missing: ' + ' | '.join(missing))
