@@ -28,7 +28,7 @@ MIDEAST_WANTED = {
 
 
 def _clean(name):
-    return re.sub(r'\s*\((?:\d+[pi]|)\)\s*$', '', name).strip()
+    return re.sub(r'(?:\s*(?:\([^)]*\)|\[[^\]]*\]))+\s*$', '', name).strip()
 
 
 def _add_one(entries, by_name, by_norm, name_of, attr, intended_group, src_name, added, already, missing):
