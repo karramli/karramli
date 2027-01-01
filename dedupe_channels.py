@@ -18,7 +18,7 @@ DELETED_PERMANENT = {
     'الكويت الرياضية', 'الكويت الرياضية بلص', 'رياضات تقليدية',
     'رياضات عامة', 'رياضات منوعة', 'رياضات نسائية', 'MUTV',
     'Eurosport 1', 'Eurosport 2', 'Premier Sports 1',
-    'CBS Sports Golazo Network', 'الكويت الرياضية بلس',
+    'CBS Sports Golazo Network', 'الكويت الرياضية بلس', 'القناة 8', 'القناة الثانية المغربية',
 }
 CHAR_MAP = str.maketrans({'أ':'ا','إ':'ا','آ':'ا','ة':'ه','ى':'ي','ؤ':'و','ئ':'ي','ـ':''})
 DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹','01234567890123456789')
@@ -151,7 +151,7 @@ def apply_permanent(entries):
 # the iptv-org/imgur logo did not render. Rotana stream overrides stay empty
 # until a legitimate working replacement is verified live (see probe log).
 LOGO_OVERRIDES = {'MBCMasr.eg': 'https://mbc-lite-strapi-s3-backup.s3.us-east-1.amazonaws.com/svg_mbc_egypt_9f7d59dcbe.svg'}
-STREAM_OVERRIDES = {}
+STREAM_OVERRIDES = {}; GROUP_DRAMA = {'إم بي سي 1', 'إم بي سي 4', 'إم بي سي 5', 'إم بي سي العراق', 'إم بي سي مصر'}
 _PROBED = False
 def _probe_url(label, url, referer=None, depth=0):
     headers = {'User-Agent': 'Mozilla/5.0'}
@@ -172,7 +172,7 @@ def _probe_channels(entries):
     if _PROBED: return
     _PROBED = True
     for e in entries:
-        if name_of(e) in ('روتانا دراما', 'روتانا كوميدي'):
+        if name_of(e) in ('روتانا دراما', 'روتانا كوميدي', 'مستقبل العراق'):
             _probe_url(name_of(e) + ' no-referer', url_of(e))
             _probe_url(name_of(e) + ' referer-rotana.net', url_of(e), 'https://www.rotana.net/')
     _probe_url('MBCMasr old imgur logo', 'https://i.imgur.com/o2elx0u.png')
@@ -185,7 +185,7 @@ def apply_permanent(entries):
         if 'بلص' in name:
             e[0] = head + sep + name.replace('بلص', 'بلس')
             print(f'RENAMED بلص->بلس: {name.strip()} -> {name_of(e)}')
-        m = re.search(r'tvg-id="([^"]*)"', e[0])
+        e[0] = re.sub(r'group-title="[^"]*"', 'group-title="دراما"', e[0], count=1) if name_of(e) in GROUP_DRAMA else e[0]; print(f'GROUP دراما: {name_of(e)}') if name_of(e) in GROUP_DRAMA else None; m = re.search(r'tvg-id="([^"]*)"', e[0])
         logo = LOGO_OVERRIDES.get((m.group(1) if m else '').split('@')[0])
         if logo:
             if 'tvg-logo="' in e[0]:
