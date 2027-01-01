@@ -31,8 +31,8 @@ def _clean(name):
     return re.sub(r'\s*\((?:\d+[pi]|)\)\s*$', '', name).strip()
 
 
-def _add_one(entries, by_name, name_of, attr, intended_group, src_name, added, already, missing):
-    cands = by_name.get(src_name) or []
+def _add_one(entries, by_name, by_norm, name_of, attr, intended_group, src_name, added, already, missing):
+    cands = by_name.get(src_name) or by_norm.get(_norm_key(src_name)) or []
     if not cands or len(cands[0]) < 2:
         missing.append(src_name)
         return
@@ -60,6 +60,16 @@ def _add_one(entries, by_name, name_of, attr, intended_group, src_name, added, a
     else:
         entries.append(new_entry)
         added.append(clean)
+
+
+def _norm_key(name):
+    # Fallback matching: ignore quality tags, case, punctuation, accents
+    # and '&'/'and' so e.g. 'Wedotv Amor (1080p)' finds 'wedotv Amor'.
+    import unicodedata
+    s = unicodedata.normalize('NFKD', _clean(name).lower().replace('&', ' and '))
+    s = s.encode('ascii', 'ignore').decode('ascii')
+    s = re.sub(r'\b(?:hd|sd|fhd|uhd|and)\b', '', s)
+    return re.sub(r'[^0-9a-z]+', '', s)
 
 
 def _attr(extinf, key):
@@ -94,10 +104,10 @@ def install(ns):
         by_name = {}
         for e in src_entries:
             by_name.setdefault(name_of(e), []).append(e)
-        added, already, missing = [], [], []
+        by_norm = {}; [by_norm.setdefault(_norm_key(name_of(e)), []).append(e) for e in src_entries]; added, already, missing = [], [], []
         for intended_group, names in MIDEAST_WANTED.items():
             for src_name in names:
-                _add_one(entries, by_name, name_of, attr, intended_group, src_name, added, already, missing)
+                _add_one(entries, by_name, by_norm, name_of, attr, intended_group, src_name, added, already, missing)
         print(f'MIDEAST_WANTED group={CURRENT_GROUP} added={len(added)} already={len(already)} missing={len(missing)}')
         print('MIDEAST_WANTED added: ' + ' | '.join(added))
         print('MIDEAST_WANTED already: ' + ' | '.join(already))
