@@ -18,7 +18,7 @@ DELETED_PERMANENT = {
     'الكويت الرياضية', 'الكويت الرياضية بلص', 'رياضات تقليدية',
     'رياضات عامة', 'رياضات منوعة', 'رياضات نسائية', 'MUTV',
     'Eurosport 1', 'Eurosport 2', 'Premier Sports 1',
-    'CBS Sports Golazo Network', 'الكويت الرياضية بلس', 'القناة 8', 'القناة الثانية المغربية',
+    'CBS Sports Golazo Network', 'الكويت الرياضية بلس', 'القناة 8', 'القناة الثانية المغربية','الاتحاد','الأولى',
 }
 CHAR_MAP = str.maketrans({'أ':'ا','إ':'ا','آ':'ا','ة':'ه','ى':'ي','ؤ':'و','ئ':'ي','ـ':''})
 DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹','01234567890123456789')
@@ -127,7 +127,7 @@ def main():
     
 DELETED_PERMANENT |= {'Zagros 24', 'Zagros24', 'zagros 24', 'zagros24', 'أخبار سي إن إن 18', 'أخبار سي ان ان 18', 'CNN News 18','الرسالة','الرساله','الشارقة 2','الشارقه 2','الشارقة ٢','قطر القرآن الكريم','قطر القران الكريم','القرآن','القران','القرءان'}
 # Permanent display renames (exact names only; similar channels are kept).
-display_renames = {'مكة':'مكة المكرمة','مكه':'مكة المكرمة',
+display_renames = {'سي جي تي إن عربي': 'عربي سي جي تي إن','مكة':'مكة المكرمة','مكه':'مكة المكرمة',
     'nbn': 'إن بي إن', 'NBN': 'إن بي إن',
     'الإخبارية': 'الإخبارية السعودية', 'الحدث': 'العربية الحدث',
     'العراقية الإخبارية': 'الإخبارية العراقية',
@@ -136,7 +136,7 @@ display_renames = {'مكة':'مكة المكرمة','مكه':'مكة المكر�
     'فرانس 24 عربي': 'عربي فرانس 24', 'آي 24 عربي': 'عربي آي 24', 'البحرين الرياضية 1': 'البحرين الرياضية', 'فوكس الرياضية 1': 'فوكس الرياضية', 'فوكس الرياضي 1': 'فوكس الرياضية', 'رياضات التنس': 'التنس الرياضية', 'رياضات القوة': 'القوة الرياضية',
 }
 # Permanent category moves (exact names only; e.g. إل بي سي الدولية stays in دراما).
-GROUP_OVERRIDES = {'أو تي في': 'عامة', 'او تي في': 'عامة', 'إل بي سي': 'عامة', 'ال بي سي': 'عامة', 'كيو بي سي': 'أعمال'}
+GROUP_OVERRIDES = {'عربي سي جي تي إن': 'وثائقي', 'مكان 33': 'عامة','أو تي في': 'عامة', 'او تي في': 'عامة', 'إل بي سي': 'عامة', 'ال بي سي': 'عامة', 'كيو بي سي': 'أعمال'}
 def apply_permanent(entries):
     for e in entries:
         name = name_of(e)
@@ -151,7 +151,7 @@ def apply_permanent(entries):
 # the iptv-org/imgur logo did not render. Rotana stream overrides stay empty
 # until a legitimate working replacement is verified live (see probe log).
 LOGO_OVERRIDES = {'MBCMasr.eg': 'https://mbc-lite-strapi-s3-backup.s3.us-east-1.amazonaws.com/svg_mbc_egypt_9f7d59dcbe.svg'}
-STREAM_OVERRIDES = {}; GROUP_DRAMA = {'إم بي سي 1', 'إم بي سي 4', 'إم بي سي 5', 'إم بي سي العراق', 'إم بي سي مصر'}
+STREAM_OVERRIDES = {'سامراء': 'https://samarra.tv/proxy.php/hls/main3/playlist.m3u8', 'الكويت الثقافية': 'https://kwtktvata.cdn.mangomolo.com/ktva/smil:tktva.stream.smil/chunklist_b3500000_t64MTA4MHA=.m3u8'}; GROUP_DRAMA = {'إم بي سي 1', 'إم بي سي 4', 'إم بي سي 5', 'إم بي سي العراق', 'إم بي سي مصر'}
 _PROBED = False
 def _probe_url(label, url, referer=None, depth=0):
     headers = {'User-Agent': 'Mozilla/5.0'}
@@ -172,7 +172,7 @@ def _probe_channels(entries):
     if _PROBED: return
     _PROBED = True
     for e in entries:
-        if name_of(e) in ('روتانا دراما', 'روتانا كوميدي', 'مستقبل العراق'):
+        if name_of(e) in ('روتانا دراما', 'روتانا كوميدي', 'مستقبل العراق', 'سامراء', 'مكان 33', 'الفجيرة', 'الكويت الثقافية'):
             _probe_url(name_of(e) + ' no-referer', url_of(e))
             _probe_url(name_of(e) + ' referer-rotana.net', url_of(e), 'https://www.rotana.net/')
     _probe_url('MBCMasr old imgur logo', 'https://i.imgur.com/o2elx0u.png')
@@ -199,7 +199,7 @@ def apply_permanent(entries):
                 if not e[i].startswith('#'):
                     print(f'STREAM OVERRIDE {name_of(e)}: {e[i]} -> {new_url}')
                     e[i] = new_url; break
-    _probe_channels(entries)
+    entries[:] = [e for e in entries if name_of(e) not in ('مكان 33', 'Makan 33') and 'Makan33' not in e[0]];     entries.append(['#EXTINF:-1 tvg-id="Makan33.il" tvg-logo="https://i.imgur.com/RVtQTed.png" group-title="عامة",مكان 33', 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8']); _probe_channels(entries)     _probe_channels(entries)
 
 if __name__ == '__main__':
     main()
