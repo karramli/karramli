@@ -125,9 +125,9 @@ def main():
 
 
     
-DELETED_PERMANENT |= {'Zagros 24', 'Zagros24', 'zagros 24', 'zagros24', 'أخبار سي إن إن 18', 'أخبار سي ان ان 18', 'CNN News 18'}
+DELETED_PERMANENT |= {'Zagros 24', 'Zagros24', 'zagros 24', 'zagros24', 'أخبار سي إن إن 18', 'أخبار سي ان ان 18', 'CNN News 18','الرسالة','الرساله','الشارقة 2','الشارقه 2','الشارقة ٢','قطر القرآن الكريم','قطر القران الكريم','القرآن','القران','القرءان'}
 # Permanent display renames (exact names only; similar channels are kept).
-display_renames = {
+display_renames = {'مكة':'مكة المكرمة','مكه':'مكة المكرمة',
     'nbn': 'إن بي إن', 'NBN': 'إن بي إن',
     'الإخبارية': 'الإخبارية السعودية', 'الحدث': 'العربية الحدث',
     'العراقية الإخبارية': 'الإخبارية العراقية',
