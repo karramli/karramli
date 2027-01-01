@@ -186,7 +186,7 @@ def apply_permanent(entries):
             e[0] = head + sep + name.replace('بلص', 'بلس')
             print(f'RENAMED بلص->بلس: {name.strip()} -> {name_of(e)}')
         m = re.search(r'tvg-id="([^"]*)"', e[0])
-        logo = LOGO_OVERRIDES.get(m.group(1) if m else '')
+        logo = LOGO_OVERRIDES.get((m.group(1) if m else '').split('@')[0])
         if logo:
             if 'tvg-logo="' in e[0]:
                 e[0] = re.sub(r'tvg-logo="[^"]*"', 'tvg-logo="' + logo + '"', e[0], count=1)
