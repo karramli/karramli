@@ -19,7 +19,7 @@ DELETED_PERMANENT = {
     'رياضات عامة', 'رياضات منوعة', 'رياضات نسائية', 'MUTV',
     'Eurosport 1', 'Eurosport 2', 'Premier Sports 1',
     'CBS Sports Golazo Network', 'الكويت الرياضية بلس', 'القناة 8', 'القناة الثانية المغربية','الاتحاد','الأولى',
-    'مستقبل العراق', 'سامراء',
+    'مستقبل العراق', 'سامراء', 'Al Arabiya Programs', 'Wedotv Amor', 'JimJam MEA', 'Minika Cocuk', 'Minika Go', 'Pooya TV', 'Pooya TV Plus', 'Yalduti', 'Yalduti Songs', 'Yoyo', 'ZooMoo', 'Beautyz', 'SL 1', 'SL 2', 'Rudaw TV', 'Sky News Arabia Vertical', '5Gold', '5Live', '5Plus', '5Sport', '5Sport 4K', '5Stars', 'Persiana Fight',
 }
 CHAR_MAP = str.maketrans({'أ':'ا','إ':'ا','آ':'ا','ة':'ه','ى':'ي','ؤ':'و','ئ':'ي','ـ':''})
 DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹','01234567890123456789')
@@ -173,7 +173,7 @@ def _probe_channels(entries):
     if _PROBED: return
     _PROBED = True
     for e in entries:
-        if name_of(e) in ('روتانا دراما', 'روتانا كوميدي', 'مستقبل العراق', 'سامراء', 'مكان 33', 'الفجيرة', 'الكويت الثقافية'):
+        if name_of(e) in ('روتانا دراما', 'روتانا كوميدي', 'مستقبل العراق', 'سامراء', 'Al Arabiya Programs', 'Wedotv Amor', 'JimJam MEA', 'Minika Cocuk', 'Minika Go', 'Pooya TV', 'Pooya TV Plus', 'Yalduti', 'Yalduti Songs', 'Yoyo', 'ZooMoo', 'Beautyz', 'SL 1', 'SL 2', 'Rudaw TV', 'Sky News Arabia Vertical', '5Gold', '5Live', '5Plus', '5Sport', '5Sport 4K', '5Stars', 'Persiana Fight', 'مكان 33', 'الفجيرة', 'الكويت الثقافية'):
             _probe_url(name_of(e) + ' no-referer', url_of(e))
             _probe_url(name_of(e) + ' referer-rotana.net', url_of(e), 'https://www.rotana.net/')
     _probe_url('MBCMasr old imgur logo', 'https://i.imgur.com/o2elx0u.png')
