@@ -62,12 +62,17 @@ def _add_one(entries, by_name, name_of, attr, intended_group, src_name, added, a
         added.append(clean)
 
 
+def _attr(extinf, key):
+    m = re.search(key + r'="([^"]*)"', extinf)
+    return m.group(1) if m else ''
+
+
 def install(ns):
     base_apply = ns['apply_permanent']
     base_normalize = ns['normalize']
     parse = ns['parse']
     name_of = ns['name_of']
-    attr = ns['attr']
+    attr = _attr
 
     def normalize(name):
         # Keep 5Sport and 5Sport 4K distinct: base normalize strips the
