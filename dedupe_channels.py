@@ -127,7 +127,7 @@ def main():
     
 DELETED_PERMANENT |= {'Zagros 24', 'Zagros24', 'zagros 24', 'zagros24', 'أخبار سي إن إن 18', 'أخبار سي ان ان 18', 'CNN News 18','الرسالة','الرساله','الشارقة 2','الشارقه 2','الشارقة ٢','قطر القرآن الكريم','قطر القران الكريم','القرآن','القران','القرءان'}
 # Permanent display renames (exact names only; similar channels are kept).
-display_renames = {'سي جي تي إن عربي': 'عربي سي جي تي إن','مكة':'مكة المكرمة','مكه':'مكة المكرمة',
+display_renames = {'الأردن الرياضية': 'الرياضية الأردنية', 'البحرين الرياضية': 'الرياضية البحرينية', 'العراقية الرياضية': 'الرياضية العراقية', 'المغربية الرياضية': 'الرياضية المغربية', 'عمان الرياضية': 'الرياضية العمانية', 'عُمان الرياضية': 'الرياضية العمانية', 'إم بي سي أكشن': 'أم بي سي حركة', 'Golf Channel': 'الغولف الرياضية','سي جي تي إن عربي': 'عربي سي جي تي إن','مكة':'مكة المكرمة','مكه':'مكة المكرمة',
     'nbn': 'إن بي إن', 'NBN': 'إن بي إن',
     'الإخبارية': 'الإخبارية السعودية', 'الحدث': 'العربية الحدث',
     'العراقية الإخبارية': 'الإخبارية العراقية',
@@ -141,7 +141,7 @@ def apply_permanent(entries):
     for e in entries:
         name = name_of(e)
         if name in display_renames:
-            e[0] = e[0].rpartition(',')[0] + ',' + display_renames[name]
+            e[0] = e[0].rpartition(',')[0].replace('"' + name + '"', '"' + display_renames[name] + '"') + ',' + display_renames[name]
             name = display_renames[name]
         if name in GROUP_OVERRIDES:
             e[0] = re.sub(r'group-title="[^"]*"', 'group-title="' + GROUP_OVERRIDES[name] + '"', e[0], count=1)
@@ -199,7 +199,7 @@ def apply_permanent(entries):
                 if not e[i].startswith('#'):
                     print(f'STREAM OVERRIDE {name_of(e)}: {e[i]} -> {new_url}')
                     e[i] = new_url; break
-    entries[:] = [e for e in entries if name_of(e) not in ('مكان 33', 'Makan 33') and 'Makan33' not in e[0]];     entries.append(['#EXTINF:-1 tvg-id="Makan33.il" tvg-logo="https://i.imgur.com/RVtQTed.png" group-title="عامة",مكان 33', 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8']); _probe_channels(entries)     _probe_channels(entries)
+    entries[:] = [e for e in entries if name_of(e) not in ('مكان 33', 'Makan 33') and 'Makan33' not in e[0]];     entries.append(['#EXTINF:-1 tvg-id="Makan33.il" tvg-logo="https://i.imgur.com/RVtQTed.png" group-title="عامة",مكان 33', 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8']); _probe_channels(entries)
 
 if __name__ == '__main__':
     main()
