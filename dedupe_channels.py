@@ -75,6 +75,7 @@ def score(entry, probe_score):
 
 def main():
     header, entries = parse(PATH.read_text(encoding='utf-8', errors='replace'))
+    apply_permanent(entries)
     deleted = [e for e in entries if name_of(e) in DELETED_PERMANENT or normalize(name_of(e)) == normalize('الجزيرة مباشر 10')]
     if deleted: print('DELETED_PERMANENT:', len(deleted), [name_of(e) for e in deleted])
     deleted_ids = {id(e) for e in deleted}
@@ -121,6 +122,29 @@ def main():
     out = (header or ['#EXTM3U']) + [line for e in kept_entries for line in e]
     PATH.write_text('\n'.join(out) + '\n', encoding='utf-8')
     print(f'wrote {len(kept_entries)} entries to {PATH} (removed {len(removed)} duplicates, {len(deleted)} deleted-permanent)')
+
+
+    
+DELETED_PERMANENT |= {'Zagros 24', 'Zagros24', 'zagros 24', 'zagros24', 'أخبار سي إن إن 18', 'أخبار سي ان ان 18', 'CNN News 18'}
+# Permanent display renames (exact names only; similar channels are kept).
+display_renames = {
+    'nbn': 'إن بي إن', 'NBN': 'إن بي إن',
+    'الإخبارية': 'الإخبارية السعودية', 'الحدث': 'العربية الحدث',
+    'العراقية الإخبارية': 'الإخبارية العراقية',
+    'آر تي عربي': 'عربي آر تي', 'تي آر تي عربي': 'عربي تي آر تي',
+    'دويتشة فيلا عربية': 'عربي دويتشة فيلا', 'بي بي سي عربي': 'عربي بي بي سي',
+    'فرانس 24 عربي': 'عربي فرانس 24', 'آي 24 عربي': 'عربي آي 24',
+}
+# Permanent category moves (exact names only; e.g. إل بي سي الدولية stays in دراما).
+GROUP_OVERRIDES = {'أو تي في': 'عامة', 'او تي في': 'عامة', 'إل بي سي': 'عامة', 'ال بي سي': 'عامة', 'كيو بي سي': 'أعمال'}
+def apply_permanent(entries):
+    for e in entries:
+        name = name_of(e)
+        if name in display_renames:
+            e[0] = e[0].rpartition(',')[0] + ',' + display_renames[name]
+            name = display_renames[name]
+        if name in GROUP_OVERRIDES:
+            e[0] = re.sub(r'group-title="[^"]*"', 'group-title="' + GROUP_OVERRIDES[name] + '"', e[0], count=1)
 
 if __name__ == '__main__':
     main()
