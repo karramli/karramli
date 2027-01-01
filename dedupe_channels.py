@@ -77,7 +77,7 @@ def score(entry, probe_score):
 def main():
     header, entries = parse(PATH.read_text(encoding='utf-8', errors='replace'))
     apply_permanent(entries)
-    deleted = [e for e in entries if name_of(e) in DELETED_PERMANENT or normalize(name_of(e)) == normalize('الجزيرة مباشر 10')]
+    _deleted_norm = {normalize(x) for x in DELETED_PERMANENT} | {normalize('الجزيرة مباشر 10')}; deleted = [e for e in entries if name_of(e) in DELETED_PERMANENT or normalize(name_of(e)) in _deleted_norm]
     if deleted: print('DELETED_PERMANENT:', len(deleted), [name_of(e) for e in deleted])
     deleted_ids = {id(e) for e in deleted}
     entries = [e for e in entries if id(e) not in deleted_ids]
@@ -173,7 +173,7 @@ def _probe_channels(entries):
     if _PROBED: return
     _PROBED = True
     for e in entries:
-        if name_of(e) in ('روتانا دراما', 'روتانا كوميدي', 'مستقبل العراق', 'سامراء', 'Al Arabiya Programs', 'Wedotv Amor', 'JimJam MEA', 'Minika Cocuk', 'Minika Go', 'Pooya TV', 'Pooya TV Plus', 'Yalduti', 'Yalduti Songs', 'Yoyo', 'ZooMoo', 'Beautyz', 'SL 1', 'SL 2', 'Rudaw TV', 'Sky News Arabia Vertical', '5Gold', '5Live', '5Plus', '5Sport', '5Sport 4K', '5Stars', 'Persiana Fight', 'مكان 33', 'الفجيرة', 'الكويت الثقافية'):
+        if name_of(e) in ('روتانا دراما', 'روتانا كوميدي', 'مستقبل العراق', 'سامراء', 'مكان 33', 'الفجيرة', 'الكويت الثقافية'):
             _probe_url(name_of(e) + ' no-referer', url_of(e))
             _probe_url(name_of(e) + ' referer-rotana.net', url_of(e), 'https://www.rotana.net/')
     _probe_url('MBCMasr old imgur logo', 'https://i.imgur.com/o2elx0u.png')
