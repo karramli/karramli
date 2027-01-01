@@ -202,5 +202,8 @@ def apply_permanent(entries):
                     e[i] = new_url; break
     entries[:] = [e for e in entries if name_of(e) not in ('مكان 33', 'Makan 33') and 'Makan33' not in e[0]];     entries.append(['#EXTINF:-1 tvg-id="Makan33.il" tvg-logo="https://i.imgur.com/RVtQTed.png" group-title="عامة",مكان 33', 'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8']); _probe_channels(entries)
 
+from mideast_wanted import install as _install_mideast_wanted
+_install_mideast_wanted(globals())
+
 if __name__ == '__main__':
     main()
