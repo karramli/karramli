@@ -151,7 +151,7 @@ def apply_permanent(entries):
 # the iptv-org/imgur logo did not render. Rotana stream overrides stay empty
 # until a legitimate working replacement is verified live (see probe log).
 LOGO_OVERRIDES = {'MBCMasr.eg': 'https://mbc-lite-strapi-s3-backup.s3.us-east-1.amazonaws.com/svg_mbc_egypt_9f7d59dcbe.svg'}
-STREAM_OVERRIDES = {'سامراء': 'https://samarra.tv/proxy.php/hls/main3/playlist.m3u8', 'الكويت الثقافية': 'https://kwtktvata.cdn.mangomolo.com/ktva/smil:tktva.stream.smil/chunklist_b3500000_t64MTA4MHA=.m3u8'}; GROUP_DRAMA = {'إم بي سي 1', 'إم بي سي 4', 'إم بي سي 5', 'إم بي سي العراق', 'إم بي سي مصر'}
+STREAM_OVERRIDES = {'الكويت الثقافية': 'https://kwtktvata.cdn.mangomolo.com/ktva/smil:tktva.stream.smil/chunklist_b3500000_t64MTA4MHA=.m3u8'}; GROUP_DRAMA = {'إم بي سي 1', 'إم بي سي 4', 'إم بي سي 5', 'إم بي سي العراق', 'إم بي سي مصر'}
 _PROBED = False
 def _probe_url(label, url, referer=None, depth=0):
     headers = {'User-Agent': 'Mozilla/5.0'}
