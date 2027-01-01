@@ -20,6 +20,11 @@ DELETED_PERMANENT = {
     'Eurosport 1', 'Eurosport 2', 'Premier Sports 1',
     'CBS Sports Golazo Network', 'الكويت الرياضية بلس', 'القناة 8', 'القناة الثانية المغربية','الاتحاد','الأولى',
     'مستقبل العراق', 'سامراء', 'Al Arabiya Programs', 'Wedotv Amor', 'JimJam MEA', 'Minika Cocuk', 'Minika Go', 'Pooya TV', 'Pooya TV Plus', 'Yalduti', 'Yalduti Songs', 'Yoyo', 'ZooMoo', 'Beautyz', 'SL 1', 'SL 2', 'Rudaw TV', 'Sky News Arabia Vertical', '5Gold', '5Live', '5Plus', '5Sport', '5Sport 4K', '5Stars', 'Persiana Fight',
+    # «جديد» numbered channels deleted permanently (original numbers kept for the rest):
+    'FOMO', 'Junior', 'Logi', 'Pele', 'Med Muzik', 'Music IL', 'RJTV', 'T2 TV',
+    'News of the World', 'FreeTV Series Global', 'Persiana Series', 'Savri Maranan',
+    'Viva Telenovelas', '5Max', 'One 2', 'Tivibu Spor', 'Varzesh TV', 'Arutz HaTeva',
+    'Bric ve Satranc TV', 'Channel 16', 'Economy Channel', 'One Doco', 'One Edge',
 }
 CHAR_MAP = str.maketrans({'أ':'ا','إ':'ا','آ':'ا','ة':'ه','ى':'ي','ؤ':'و','ئ':'ي','ـ':''})
 DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹','01234567890123456789')
