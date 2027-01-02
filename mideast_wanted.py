@@ -78,18 +78,18 @@ NEW_ORDER = [
     'Nick Jr. Arabia', 'Nickelodeon Arabia', 'Nicktoons Arabia', 
     
     'Superyacht TV', 
-    'Now 90s00s', 'Qwest TV', 'A News',
-    'Alalam News Channel Syria', 'NewsWorld',
+    'Now 90s00s', 'Qwest TV',
+    
     'WION',
     
     
     'FIFA+ Women', 'Glory Kickboxing Poland',
-    'RACER International', 'Racer Network',
+    'RACER International',
     'Racer Select', 'W-Sport',
     
     
 ]
-_NEW_NUM = {'Bloomberg TV +': 1, 'Bloomberg TV EMEA Live Event': 2: 3, 'NHK World-Japan HD': 4, 'CGTN Documentary': 5, 'CNA Originals': 6, 'Love The Planet': 7, 'wedotv Big Stories': 8, 'Discovery Channel Middle East & Africa': 10, 'MBC 1 Egypt': 11, 'MBC Masr 2': 12, 'Palestinetv': 15, 'Radio Albalad TV': 16, 'Arirang TV': 18, 'Disney Channel EMEA': 19, 'Nick Jr. Arabia': 26, 'Nickelodeon Arabia': 27, 'Nicktoons Arabia': 28, 'Superyacht TV': 37, 'Now 90s00s': 42, 'Qwest TV': 43,  'WION': 52, 'FIFA+ Women': 64, 'Glory Kickboxing Poland': 65, 'RACER International': 68, 'Racer Select': 70, 'W-Sport': 73, }
+_NEW_NUM = {'Bloomberg TV +': 1, 'Bloomberg TV EMEA Live Event': 2, 'NHK World-Japan HD': 4, 'CGTN Documentary': 5, 'CNA Originals': 6, 'Love The Planet': 7, 'wedotv Big Stories': 8, 'Discovery Channel Middle East & Africa': 10, 'MBC 1 Egypt': 11, 'MBC Masr 2': 12, 'Palestinetv': 15, 'Radio Albalad TV': 16, 'Arirang TV': 18, 'Disney Channel EMEA': 19, 'Nick Jr. Arabia': 26, 'Nickelodeon Arabia': 27, 'Nicktoons Arabia': 28, 'Superyacht TV': 37, 'Now 90s00s': 42, 'Qwest TV': 43,  'WION': 52, 'FIFA+ Women': 64, 'Glory Kickboxing Poland': 65, 'RACER International': 68, 'Racer Select': 70, 'W-Sport': 73, }
 _NUM_PREFIX = re.compile(r'^\d+\.\s+')
 
 
