@@ -24,7 +24,7 @@ DELETED_PERMANENT = {
     'FOMO', 'Junior', 'Logi', 'Pele', 'Med Muzik', 'Music IL', 'RJTV', 'T2 TV',
     'News of the World', 'FreeTV Series Global', 'Persiana Series', 'Savri Maranan',
     'Viva Telenovelas', '5Max', 'One 2', 'Tivibu Spor', 'Varzesh TV', 'Arutz HaTeva',
-    'Bric ve Satranc TV', 'Channel 16', 'Economy Channel', 'One Doco', 'One Edge',
+    'Bric ve Satranc TV', 'Channel 16', 'Economy Channel', 'One Doco', 'One Edge', 'CNBC Europe', 'Mahabad TV', 'Now 14', 'A News', 'Alalam News Channel Syria', 'NewsWorld', 'Racer Network',
 }
 CHAR_MAP = str.maketrans({'أ':'ا','إ':'ا','آ':'ا','ة':'ه','ى':'ي','ؤ':'و','ئ':'ي','ـ':''})
 DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹','01234567890123456789')
