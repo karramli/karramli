@@ -2,7 +2,7 @@
 # dedupe_channels.py installs this on every run (daily update + hourly
 # verify), so neither rebuild can drop these channels. Stream URL,
 # tvg-logo and tvg-id are kept exactly as in mideast.m3u; only the display
-# name is cleaned of quality tags. All 26 remaining are currently placed under the
+# name is cleaned of quality tags. The remaining ones are currently placed under the
 # single category CURRENT_GROUP; the MIDEAST_WANTED keys keep each
 # channel's intended Arabic category so they can be moved there later
 # (set CURRENT_GROUP to None and use the key as the group to do that).
@@ -27,6 +27,18 @@ MIDEAST_WANTED = {
 }
 
 
+# Channels permanently moved out of numbered 'جديد': clean source name -> (new name, single category).
+# Their _NEW_ORDER slots stay, so the remaining 'جديد' channels keep their original numbers.
+# 'أم بي سي مصر 1/2' are distinct from existing 'إم بي سي مصر' and 'إم بي سي مصر دراما'; keep all, never merge.
+MOVED_RENAMED = {
+    'MBC 1 Egypt': ('أم بي سي مصر 1', 'دراما'), 'MBC Masr 2': ('أم بي سي مصر 2', 'دراما'),
+    'Nick Jr. Arabia': ('عربي نك جونيور', 'أطفال'), 'Nickelodeon Arabia': ('عربي نيكولوديان', 'أطفال'), 'Nicktoons Arabia': ('عربي نكتون', 'أطفال'),
+    'Superyacht TV': ('يخوت النخبة', 'رياضي'), 'FIFA+ Women': ('فيفا بلس نسائية', 'رياضي'),
+    'Glory Kickboxing Poland': ('كيك بوكسنج المجد', 'رياضي'), 'RACER International': ('المسابق العالمي', 'رياضي'), 'W-Sport': ('رياضة نسائية', 'رياضي'),
+    'CGTN Documentary': ('وثائقي الصين', 'وثائقي'), 'NHK World-Japan HD': ('اليابان عن قرب', 'وثائقي'), 'Arirang TV': ('كوريا عن قرب', 'وثائقي'),
+    'Radio Albalad TV': ('إذاعة البلد', 'راديو'), 'Discovery Channel Middle East & Africa': ('إكتشف الشرق الأوسط وأفريقيا', 'وثائقي'),
+}
+
 def _clean(name):
     return re.sub(r'(?:\s*(?:\([^)]*\)|\[[^\]]*\]))+\s*$', '', name).strip()
 
@@ -39,7 +51,10 @@ def _add_one(entries, by_name, by_norm, name_of, attr, intended_group, src_name,
     if len(cands) > 1:
         print(f'MIDEAST_WANTED duplicate source name x{len(cands)}, using first: {src_name}')
     clean = _clean(src_name)
-    group = CURRENT_GROUP or intended_group; clean = _display(clean, group)
+    if clean in MOVED_RENAMED:
+        clean, group = MOVED_RENAMED[clean]
+    else:
+        group = CURRENT_GROUP or intended_group; clean = _display(clean, group)
     extinf = re.sub(r'\s*tvg-name="[^"]*"', '', cands[0][0])
     if 'group-title="' in extinf:
         extinf = re.sub(r'group-title="[^"]*"', 'group-title="' + group + '"', extinf, count=1)
@@ -48,7 +63,7 @@ def _add_one(entries, by_name, by_norm, name_of, attr, intended_group, src_name,
         extinf = extinf.rpartition(',')[0] + ' group-title="' + group + '",' + clean
     new_entry = [extinf] + list(cands[0][1:])
     src_tvg = attr(extinf, 'tvg-id')
-    wanted_names = {clean.lower(), _unnumbered(clean).lower(), src_name.lower()}
+    wanted_names = {clean.lower(), _unnumbered(clean).lower(), src_name.lower(), _clean(src_name).lower(), _display(_clean(src_name), CURRENT_GROUP).lower()}
     match = [i for i, e in enumerate(entries)
              if (src_tvg and attr(e[0], 'tvg-id') == src_tvg)
              or name_of(e).strip().lower() in wanted_names]
@@ -62,7 +77,7 @@ def _add_one(entries, by_name, by_norm, name_of, attr, intended_group, src_name,
         added.append(clean)
 
 
-# Display numbering while the remaining 26 channels sit under CURRENT_GROUP:
+# Display numbering while the remaining channels sit under CURRENT_GROUP:
 # _NEW_NUM keeps each channel's ORIGINAL number ('1. Bloomberg TV +'); deleted numbers stay vacant, no renumbering.
 # The number is display-only; the intended Arabic category in
 # MIDEAST_WANTED above is unchanged, and setting CURRENT_GROUP to None
