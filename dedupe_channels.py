@@ -25,6 +25,7 @@ DELETED_PERMANENT = {
     'News of the World', 'FreeTV Series Global', 'Persiana Series', 'Savri Maranan',
     'Viva Telenovelas', '5Max', 'One 2', 'Tivibu Spor', 'Varzesh TV', 'Arutz HaTeva',
     'Bric ve Satranc TV', 'Channel 16', 'Economy Channel', 'One Doco', 'One Edge', 'CNBC Europe', 'Mahabad TV', 'Now 14', 'A News', 'Alalam News Channel Syria', 'NewsWorld', 'Racer Network',
+        'wedotv Big Stories','Palestinetv','Now 90s00s','Qwest TV','WION',
 }
 CHAR_MAP = str.maketrans({'أ':'ا','إ':'ا','آ':'ا','ة':'ه','ى':'ي','ؤ':'و','ئ':'ي','ـ':''})
 DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹','01234567890123456789')
@@ -148,7 +149,7 @@ display_renames = {'الأردن الرياضية': 'الرياضية الأرد
 GROUP_OVERRIDES = {'عربي سي جي تي إن': 'وثائقي', 'مكان 33': 'عامة','أو تي في': 'عامة', 'او تي في': 'عامة', 'إل بي سي': 'عامة', 'ال بي سي': 'عامة', 'كيو بي سي': 'أعمال'}
 # Channels moved out of numbered 'جديد': old exact name (numbered or not) -> (new name, single category).
 # 'أم بي سي مصر 1/2' are distinct from existing 'إم بي سي مصر' and 'إم بي سي مصر دراما'; keep all, never merge.
-MOVED_RENAMED = {
+MOVED_RENAMED = {     '1. Bloomberg TV +': ('بلومبيرج أعمال', 'أعمال'), 'Bloomberg TV +': ('بلومبيرج أعمال', 'أعمال'),     '2. Bloomberg TV EMEA Live Event': ('بلومبيرج أحداث مباشرة', 'أعمال'), 'Bloomberg TV EMEA Live Event': ('بلومبيرج أحداث مباشرة', 'أعمال'),     '6. CNA Originals': ('سي إن إي الأصول', 'أعمال'), 'CNA Originals': ('سي إن إي الأصول', 'أعمال'),     '7. Love The Planet': ('أحب الكوكب', 'وثائقي'), 'Love The Planet': ('أحب الكوكب', 'وثائقي'),     '70. Racer Select': ('السباق المختار', 'رياضي'), 'Racer Select': ('السباق المختار', 'رياضي'),
     '11. MBC 1 Egypt': ('أم بي سي مصر 1', 'دراما'), 'MBC 1 Egypt': ('أم بي سي مصر 1', 'دراما'),
     '12. MBC Masr 2': ('أم بي سي مصر 2', 'دراما'), 'MBC Masr 2': ('أم بي سي مصر 2', 'دراما'),
     '26. Nick Jr. Arabia': ('عربي نك جونيور', 'أطفال'), 'Nick Jr. Arabia': ('عربي نك جونيور', 'أطفال'),
