@@ -14,14 +14,14 @@ import urllib.request
 MIDEAST_URL = 'https://iptv-org.github.io/iptv/regions/mideast.m3u'
 CURRENT_GROUP = 'جديد'
 MIDEAST_WANTED = {
-    'أعمال': ['Bloomberg TV +', 'Bloomberg TV EMEA Live Event'],
+    'أعمال': ['Bloomberg TV +', 'Bloomberg TV EMEA Live Event', 'CNA Originals'],
     'ثقافي': ['NHK World-Japan HD'],
-    'وثائقي': ['CGTN Documentary', 'CNA Originals', 'Love The Planet', 'wedotv Big Stories (1080p)'],
-    'عامة': ['Discovery Channel Middle East & Africa', 'MBC 1 Egypt (1080p)', 'MBC Masr 2 (1080p)', 'Palestinetv (720p)', 'Radio Albalad TV (720p)', 'Superyacht TV (1080p)', ],
-    'أخبار': ['Arirang TV (1080p)', 'WION (1080p)'],
+    'وثائقي': ['CGTN Documentary', 'Love The Planet'],
+    'عامة': ['Discovery Channel Middle East & Africa', 'MBC 1 Egypt (1080p)', 'MBC Masr 2 (1080p)', 'Radio Albalad TV (720p)', 'Superyacht TV (1080p)', ],
+    'أخبار': ['Arirang TV (1080p)'],
     'أطفال': ['Disney Channel EMEA (576p)', 'Nick Jr. Arabia (1080p)', 'Nickelodeon Arabia (1080i)', 'Nicktoons Arabia (1080i)', ],
 
-    'موسيقى': ['Now 90s00s (1080p)', 'Qwest TV (1080p)', ],
+    'موسيقى': [],
     'دراما': [],
     'رياضي': ['FIFA+ Women (720p)', 'Glory Kickboxing Poland (720p)', 'RACER International (1080p)', 'Racer Select (1080p)', 'W-Sport'],
 }
@@ -30,7 +30,7 @@ MIDEAST_WANTED = {
 # Channels permanently moved out of numbered 'جديد': clean source name -> (new name, single category).
 # Their _NEW_ORDER slots stay, so the remaining 'جديد' channels keep their original numbers.
 # 'أم بي سي مصر 1/2' are distinct from existing 'إم بي سي مصر' and 'إم بي سي مصر دراما'; keep all, never merge.
-MOVED_RENAMED = {
+MOVED_RENAMED = { 'Bloomberg TV +': ('بلومبيرج أعمال', 'أعمال'), 'Bloomberg TV EMEA Live Event': ('بلومبيرج أحداث مباشرة', 'أعمال'), 'CNA Originals': ('سي إن إي الأصول', 'أعمال'), 'Love The Planet': ('أحب الكوكب', 'وثائقي'), 'Racer Select': ('السباق المختار', 'رياضي'),
     'MBC 1 Egypt': ('أم بي سي مصر 1', 'دراما'), 'MBC Masr 2': ('أم بي سي مصر 2', 'دراما'),
     'Nick Jr. Arabia': ('عربي نك جونيور', 'أطفال'), 'Nickelodeon Arabia': ('عربي نيكولوديان', 'أطفال'), 'Nicktoons Arabia': ('عربي نكتون', 'أطفال'),
     'Superyacht TV': ('يخوت النخبة', 'رياضي'), 'FIFA+ Women': ('فيفا بلس نسائية', 'رياضي'),
@@ -85,17 +85,17 @@ def _add_one(entries, by_name, by_norm, name_of, attr, intended_group, src_name,
 NEW_ORDER = [
     'Bloomberg TV +', 'Bloomberg TV EMEA Live Event',
     'NHK World-Japan HD', 'CGTN Documentary', 'CNA Originals',
-    'Love The Planet', 'wedotv Big Stories', 
+    'Love The Planet', 
     'Discovery Channel Middle East & Africa', 'MBC 1 Egypt', 'MBC Masr 2',
-    'Palestinetv', 'Radio Albalad TV',
+    'Radio Albalad TV',
     'Arirang TV', 'Disney Channel EMEA', 
     
     'Nick Jr. Arabia', 'Nickelodeon Arabia', 'Nicktoons Arabia', 
     
     'Superyacht TV', 
-    'Now 90s00s', 'Qwest TV',
     
-    'WION',
+    
+    
     
     
     'FIFA+ Women', 'Glory Kickboxing Poland',
@@ -104,7 +104,7 @@ NEW_ORDER = [
     
     
 ]
-_NEW_NUM = {'Bloomberg TV +': 1, 'Bloomberg TV EMEA Live Event': 2, 'NHK World-Japan HD': 4, 'CGTN Documentary': 5, 'CNA Originals': 6, 'Love The Planet': 7, 'wedotv Big Stories': 8, 'Discovery Channel Middle East & Africa': 10, 'MBC 1 Egypt': 11, 'MBC Masr 2': 12, 'Palestinetv': 15, 'Radio Albalad TV': 16, 'Arirang TV': 18, 'Disney Channel EMEA': 19, 'Nick Jr. Arabia': 26, 'Nickelodeon Arabia': 27, 'Nicktoons Arabia': 28, 'Superyacht TV': 37, 'Now 90s00s': 42, 'Qwest TV': 43,  'WION': 52, 'FIFA+ Women': 64, 'Glory Kickboxing Poland': 65, 'RACER International': 68, 'Racer Select': 70, 'W-Sport': 73, }
+_NEW_NUM = {'Bloomberg TV +': 1, 'Bloomberg TV EMEA Live Event': 2, 'NHK World-Japan HD': 4, 'CGTN Documentary': 5, 'CNA Originals': 6, 'Love The Planet': 7, 'Discovery Channel Middle East & Africa': 10, 'MBC 1 Egypt': 11, 'MBC Masr 2': 12, 'Radio Albalad TV': 16, 'Arirang TV': 18, 'Disney Channel EMEA': 19, 'Nick Jr. Arabia': 26, 'Nickelodeon Arabia': 27, 'Nicktoons Arabia': 28, 'Superyacht TV': 37,  'FIFA+ Women': 64, 'Glory Kickboxing Poland': 65, 'RACER International': 68, 'Racer Select': 70, 'W-Sport': 73, }
 _NUM_PREFIX = re.compile(r'^\d+\.\s+')
 
 
