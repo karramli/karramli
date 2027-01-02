@@ -109,7 +109,7 @@ def main():
     for name, url, why, kname, kurl, kwhy in sorted(removed):
         print(f'REMOVED {name!r} [{why}] {url}  (kept {kname!r} [{kwhy}] {kurl})')
     kept_entries = [entries[i] for i in sorted(kept_idx)]
-    # Re-sort the sports category top-to-bottom alphabetically; other categories keep their order.
+    # Sort every category alphabetically ascending; 'جديد' stays in its original numeric order.
     def group_of(e):
         m = re.search(r'group-title="([^"]*)"', e[0]); return m.group(1) if m else ''
     categories = []
@@ -118,7 +118,10 @@ def main():
     sorted_entries = []
     for cat in categories:
         items = [e for e in kept_entries if group_of(e) == cat]
-        if cat == 'رياضي': items.sort(key=lambda e: name_of(e).casefold())
+        if cat == 'جديد':
+            items.sort(key=lambda e: (int(m.group(1)) if (m := re.match(r' *([0-9]+)[.]', name_of(e))) else 9999, normalize(name_of(e))))
+        else:
+            items.sort(key=lambda e: (normalize(name_of(e)), name_of(e).casefold()))
         sorted_entries.extend(items)
     kept_entries = sorted_entries
     names = [normalize(name_of(e)) for e in kept_entries]
@@ -143,6 +146,27 @@ display_renames = {'الأردن الرياضية': 'الرياضية الأرد
 }
 # Permanent category moves (exact names only; e.g. إل بي سي الدولية stays in دراما).
 GROUP_OVERRIDES = {'عربي سي جي تي إن': 'وثائقي', 'مكان 33': 'عامة','أو تي في': 'عامة', 'او تي في': 'عامة', 'إل بي سي': 'عامة', 'ال بي سي': 'عامة', 'كيو بي سي': 'أعمال'}
+# Channels moved out of numbered 'جديد': old exact name (numbered or not) -> (new name, single category).
+# 'أم بي سي مصر 1/2' are distinct from existing 'إم بي سي مصر' and 'إم بي سي مصر دراما'; keep all, never merge.
+MOVED_RENAMED = {
+    '11. MBC 1 Egypt': ('أم بي سي مصر 1', 'دراما'), 'MBC 1 Egypt': ('أم بي سي مصر 1', 'دراما'),
+    '12. MBC Masr 2': ('أم بي سي مصر 2', 'دراما'), 'MBC Masr 2': ('أم بي سي مصر 2', 'دراما'),
+    '26. Nick Jr. Arabia': ('عربي نك جونيور', 'أطفال'), 'Nick Jr. Arabia': ('عربي نك جونيور', 'أطفال'),
+    '27. Nickelodeon Arabia': ('عربي نيكولوديان', 'أطفال'), 'Nickelodeon Arabia': ('عربي نيكولوديان', 'أطفال'),
+    '28. Nicktoons Arabia': ('عربي نكتون', 'أطفال'), 'Nicktoons Arabia': ('عربي نكتون', 'أطفال'),
+    '37. Superyacht TV': ('يخوت النخبة', 'رياضي'), 'Superyacht TV': ('يخوت النخبة', 'رياضي'),
+    '64. FIFA+ Women': ('فيفا بلس نسائية', 'رياضي'), 'FIFA+ Women': ('فيفا بلس نسائية', 'رياضي'),
+    '65. Glory Kickboxing Poland': ('كيك بوكسنج المجد', 'رياضي'), 'Glory Kickboxing Poland': ('كيك بوكسنج المجد', 'رياضي'),
+    '68. RACER International': ('المسابق العالمي', 'رياضي'), 'RACER International': ('المسابق العالمي', 'رياضي'),
+    '73. W-Sport': ('رياضة نسائية', 'رياضي'), 'W-Sport': ('رياضة نسائية', 'رياضي'),
+    '5. CGTN Documentary': ('وثائقي الصين', 'وثائقي'), 'CGTN Documentary': ('وثائقي الصين', 'وثائقي'),
+    '4. NHK World-Japan HD': ('اليابان عن قرب', 'وثائقي'), 'NHK World-Japan HD': ('اليابان عن قرب', 'وثائقي'), 'NHK World-Japan': ('اليابان عن قرب', 'وثائقي'),
+    '18. Arirang TV': ('كوريا عن قرب', 'وثائقي'), 'Arirang TV': ('كوريا عن قرب', 'وثائقي'),
+    '16. Radio Albalad TV': ('إذاعة البلد', 'راديو'), 'Radio Albalad TV': ('إذاعة البلد', 'راديو'),
+    '10. Discovery Channel Middle East & Africa': ('إكتشف الشرق الأوسط وأفريقيا', 'وثائقي'), 'Discovery Channel Middle East & Africa': ('إكتشف الشرق الأوسط وأفريقيا', 'وثائقي'),
+}
+display_renames.update({old: new for old, (new, _cat) in MOVED_RENAMED.items()})
+GROUP_OVERRIDES.update({new: cat for new, cat in MOVED_RENAMED.values()})
 def apply_permanent(entries):
     for e in entries:
         name = name_of(e)
